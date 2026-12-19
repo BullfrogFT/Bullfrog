@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>The Hundred: Guess the Percentage</title>
+<meta name="claude:search" content="A pass-and-play party quiz game inspired by Australian TV show The Hundred. Players guess what percentage of 100 people answered yes to survey-style questions about music, movies, life, sport and weird habits. Closest guess wins points over 10 rounds. Similar to Family Feud or a survey guessing game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0c0a22;--panel:#1a1446;--panel2:#2a1f68;--ink:#fff;--mute:#b9b3e6;--gold:#ffd23f;--pink:#ff3d7f;--cyan:#27e1ff;--ok:#38f08a;color-scheme:dark;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:"Trebuchet MS",system-ui,-apple-system,sans-serif;min-height:100vh;
+background:radial-gradient(ellipse 60% 40% at 15% 0,rgba(255,61,127,.45),transparent 70%),radial-gradient(ellipse 60% 40% at 85% 0,rgba(39,225,255,.38),transparent 70%),radial-gradient(ellipse at 50% 120%,rgba(255,210,63,.25),transparent 60%),var(--bg);background-attachment:fixed}
+main{max-width:560px;margin:0 auto;padding:18px 20px 80px}
+#app>*{animation:pop .45s both}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes blink{0%{opacity:1}50%{opacity:.1}}
+@keyframes pulse{50%{transform:scale(1.35)}}
+@keyframes shine{to{background-position:200% 0}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes slide{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+.onair{display:inline-block;background:#e11d2e;color:#fff;font-weight:900;letter-spacing:.15em;font-size:.8rem;padding:5px 12px;border-radius:6px;animation:blink 1.4s infinite;box-shadow:0 0 16px #e11d2e}
+.logo{font-size:3.3rem;font-weight:900;font-style:italic;line-height:.95;text-align:center;margin:14px 0 6px;letter-spacing:-1px;background:linear-gradient(100deg,#ff9a3d,var(--gold),#fff,var(--gold),#ff9a3d);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3s linear infinite;filter:drop-shadow(0 4px 0 #7a1fa2) drop-shadow(0 0 18px rgba(255,210,63,.5))}
+.logo small{display:block;font-size:1.4rem;letter-spacing:.5em;color:#fff;-webkit-text-fill-color:#fff}
+.tag2{text-align:center;color:var(--mute);margin:0 0 24px}
+.marq{position:relative;background:linear-gradient(180deg,var(--panel2),var(--panel));border-radius:20px;padding:22px 18px;margin:20px 10px}
+.marq::before,.marq::after{content:"";position:absolute;inset:-10px;border:7px dotted var(--gold);border-radius:28px;pointer-events:none;animation:blink 1s steps(1) infinite;filter:drop-shadow(0 0 5px var(--gold))}
+.marq::after{border-color:#fff;animation-delay:.5s}
+.lab,.kick{color:var(--gold);font-weight:900;letter-spacing:.12em;font-size:.78rem;text-transform:uppercase;text-align:center}
+.pk{color:var(--pink);margin-top:6px}
+.btn{font:inherit;font-weight:900;font-size:1.2rem;letter-spacing:.06em;width:100%;border:0;border-radius:16px;padding:16px;cursor:pointer;color:#2a1500;background:linear-gradient(#ffe66d,#ffb300);box-shadow:0 6px 0 #a96b00,0 10px 24px rgba(255,179,0,.4);margin-top:12px}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 #a96b00}
+.btn.alt{background:var(--panel2);color:#fff;box-shadow:0 6px 0 #120d33}
+.stepper{display:flex;gap:14px;align-items:center;justify-content:center;margin:12px 0}
+.stepper button{width:48px;height:48px;border-radius:50%;border:0;font-size:1.5rem;font-weight:900;background:var(--pink);color:#fff;box-shadow:0 4px 0 #8a1342;cursor:pointer}
+.stepper b{font-size:2.4rem;min-width:44px;text-align:center;color:var(--gold)}
+input[type=text]{font:inherit;font-weight:700;width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--panel2);background:#08051c;color:#fff;margin-top:8px}
+.lights{display:flex;gap:7px;justify-content:center;margin-bottom:12px}
+.lights b{width:14px;height:14px;border-radius:50%;background:#3a2f80}
+.lights .done{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.lights .now{background:var(--pink);box-shadow:0 0 12px var(--pink);animation:pulse .9s infinite}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{background:var(--panel2);border-radius:10px;padding:6px 11px;font-weight:800;font-size:.85rem;border:2px solid transparent}
+.chip b{color:var(--gold);margin-left:4px}
+.chip.me{border-color:var(--gold);box-shadow:0 0 14px rgba(255,210,63,.6)}
+.board{text-align:center;padding:24px 16px}
+.cat{display:inline-block;background:var(--pink);font-weight:900;padding:6px 16px;border-radius:99px;margin-bottom:12px;box-shadow:0 0 16px var(--pink);text-transform:uppercase;letter-spacing:.08em}
+.qt{font-size:1.65rem;font-weight:900;line-height:1.2;margin:12px 0;text-shadow:0 3px 0 #000,0 0 18px rgba(39,225,255,.6)}
+.podium{background:linear-gradient(#2a1f68,#150f3a);border:3px solid;border-radius:22px;padding:0 16px 16px;margin:26px 0 0;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.who{display:inline-block;transform:translateY(-16px);color:#14102c;font-weight:900;padding:7px 18px;border-radius:10px;letter-spacing:.04em}
+.led{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:4.4rem;font-weight:900;color:var(--cyan);background:#05030f;border:3px solid #3a2f80;border-radius:14px;padding:4px 0;text-shadow:0 0 14px var(--cyan);margin-top:-4px}
+input[type=range]{width:100%;height:34px;accent-color:var(--pink);margin:12px 0 0}
+.track{position:relative;height:34px;background:#05030f;border:3px solid #3a2f80;border-radius:99px;margin:44px 4px 34px}
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--gold));border-radius:99px;box-shadow:0 0 16px var(--pink)}
+.pin{position:absolute;top:-30px;transform:translateX(-50%);font-size:.7rem;font-weight:900;color:#10102a;padding:2px 7px;border-radius:6px;opacity:0;transition:opacity .5s;white-space:nowrap}
+.pin.show{opacity:1}
+.ticks{display:flex;justify-content:space-between;color:var(--mute);font-size:.75rem;font-weight:800;margin:-26px 4px 22px}
+.rrow{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;border-bottom:1px solid #3a2f80;animation:slide .4s both}
+.rrow:last-child{border:0}
+.rrow.first{background:linear-gradient(90deg,rgba(255,210,63,.28),transparent);border-radius:10px}
+.rrow em{display:block;font-style:normal;color:var(--mute);font-size:.8rem}
+.pts{font-weight:900;font-size:1.4rem;color:var(--ok);text-shadow:0 0 10px var(--ok)}
+.flash{text-align:center;font-size:2rem;font-weight:900;color:var(--gold);text-shadow:0 0 20px var(--gold);animation:pulse .6s 3}
+.win{font-size:2rem;font-weight:900;text-align:center;color:var(--gold);text-shadow:0 0 22px var(--gold);margin:8px 0}
+.conf{position:fixed;top:-20px;width:9px;height:14px;animation:fall linear forwards;pointer-events:none;z-index:9}
+#snd{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:46px;height:46px;border-radius:50%;border:2px solid var(--gold);background:var(--panel);font-size:1.2rem;cursor:pointer;z-index:10}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<button id="snd" aria-label="Toggle sound">🔊</button>
+<script>
+const BANK=[
+["Music","Have sung in the shower this week",72],
+["Music","Listen to music while cleaning the house",81],
+["Music","Still own a physical CD or vinyl record",58],
+["Music","Have cried at a song in the last year",54],
+["Music","Can play at least one musical instrument",31],
+["Music","Have been to a live music festival",44],
+["Music","Know all the words to a Taylor Swift song",63],
+["Music","Have a song they would never skip on shuffle",69],
+["Movies","Have walked out of a cinema before the end",12],
+["Movies","Prefer watching at home over the cinema",76],
+["Movies","Have cried during a Disney or Pixar movie",67],
+["Movies","Have fallen asleep during a movie this year",71],
+["Movies","Have watched a movie more than 10 times",38],
+["Movies","Think the book is better than the movie",59],
+["Movies","Always stay for the post-credits scene",34],
+["Movies","Take their own snacks into the cinema",29],
+["Life","Have sent a text to the wrong person",64],
+["Life","Check their phone within 5 minutes of waking up",66],
+["Life","Have never been overseas",23],
+["Life","Own a pet",62],
+["Life","Have a tattoo",27],
+["Life","Can parallel park on the first try",47],
+["Life","Have been stung by a bee or wasp",78],
+["Life","Have lived in the same house for 10+ years",33],
+["Life","Wake up before their alarm",42],
+["Activities","Have been camping in the last five years",39],
+["Activities","Have gone skinny dipping",32],
+["Activities","Have been to a karaoke night",49],
+["Activities","Do some kind of exercise at least 3 times a week",46],
+["Activities","Have tried surfing",35],
+["Activities","Have been fishing",57],
+["Activities","Have done a bungee jump or skydive",11],
+["Sports","Support a footy team (AFL or NRL)",52],
+["Sports","Have played a team sport in the last year",24],
+["Sports","Watched the Olympics this year",61],
+["Sports","Have been to a live sports match in the last year",36],
+["Sports","Can do a proper push-up",68],
+["Sports","Have broken a bone playing sport",26],
+["Sports","Have a favourite cricket player",41],
+["Weird Habits","Talk to themselves out loud",73],
+["Weird Habits","Sniff the milk to check it’s okay",84],
+["Weird Habits","Have eaten food that fell on the floor",74],
+["Weird Habits","Name their car",18],
+["Weird Habits","Have a secret snack stash",46],
+["Weird Habits","Pretend to be on the phone to avoid someone",43],
+["Weird Habits","Re-read a text before sending it, every time",56],
+["Weird Habits","Sleep with a fan or white noise on",48],
+["Food","Put tomato sauce on a meat pie",83],
+["Food","Think pineapple belongs on pizza",51],
+["Food","Have eaten Vegemite in the last month",49],
+["Food","Have eaten dessert for breakfast",37],
+["Food","Have burnt toast this month",55],
+["Food","Order the same thing at their favourite restaurant every time",62],
+["Tech","Have a cracked phone screen right now",21],
+["Tech","Have more than 50 unread emails",57],
+["Tech","Have googled their own name",45],
+["Tech","Use the same password for multiple accounts",53],
+["Tech","Have ordered something online while half asleep",28],
+["Love","Have had a crush on a teacher",58],
+["Love","Have stalked an ex on social media",64],
+["Love","Believe in love at first sight",39],
+["Love","Have cried at a wedding",70],
+["Love","Have re-gifted a present",47]
+];
+const $=s=>document.querySelector(s),app=$('#app');
+const EMO={Music:'🎤',Movies:'🎬',Life:'🌏',Activities:'🏄',Sports:'🏉','Weird Habits':'🤪',Food:'🥧',Tech:'📱',Love:'💘'};
+const COL=['#ff3d7f','#27e1ff','#ffd23f','#38f08a','#b27bff','#ff9a3d'];
+let N=2,names=[],G=null,snd=true,AC=null;
+function tone(f,d=.12,t='square',v=.05,delay=0){if(!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+delay;o.type=t;o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.start(s);o.stop(s+d)}catch(e){}}
+const fan=()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.3,'triangle',.08,i*.13));
+$('#snd').onclick=e=>{snd=!snd;e.target.textContent=snd?'🔊':'🔇'};
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+const chips=a=>`<div class="chips">${G.players.map((p,i)=>`<span class="chip${i===a?' me':''}" style="border-left:6px solid ${COL[i]}">${esc(p.name)}<b>${p.score}</b></span>`).join('')}</div>`;
+const lights=()=>`<div class="lights">${Array.from({length:10},(_,i)=>`<b class="${i<G.qi?'done':i===G.qi?'now':''}"></b>`).join('')}</div>`;
+function confetti(){for(let i=0;i<50;i++){const c=document.createElement('div');c.className='conf';c.style.cssText=`left:${Math.random()*100}vw;background:${COL[i%6]};animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()*.8}s`;document.body.appendChild(c);setTimeout(()=>c.remove(),5500)}}
+
+function home(){
+  app.innerHTML=`<div class="center" style="text-align:center"><span class="onair">● ON AIR</span></div>
+  <div class="logo"><small>THE</small>HUNDRED</div>
+  <p class="tag2">We asked 100 Aussies. Can you guess the percentage?</p>
+  <div class="marq"><div class="lab">How many contestants?</div>
+  <div class="stepper"><button id="m">−</button><b id="n">${N}</b><button id="p">+</button></div><div id="inputs"></div></div>
+  <button class="btn" id="go">LET’S PLAY!</button>`;
+  const draw=()=>{$('#n').textContent=N;$('#inputs').innerHTML=Array.from({length:N},(_,i)=>`<input type="text" maxlength="14" placeholder="Contestant ${i+1}" value="${esc(names[i]||'')}" data-i="${i}" style="border-left:8px solid ${COL[i]}">`).join('')};
+  const keep=()=>document.querySelectorAll('#inputs input').forEach(e=>names[e.dataset.i]=e.value);
+  $('#m').onclick=()=>{keep();N=Math.max(1,N-1);tone(400,.08);draw()};
+  $('#p').onclick=()=>{keep();N=Math.min(6,N+1);tone(600,.08);draw()};
+  $('#go').onclick=()=>{keep();fan();start()};
+  draw();
+}
+function start(){
+  G={players:Array.from({length:N},(_,i)=>({name:(names[i]||'').trim()||'Player '+(i+1),score:0})),qs:shuffle(BANK).slice(0,10),qi:0,turn:0,guesses:[]};
+  intro();
+}
+function intro(){
+  const q=G.qs[G.qi],p=G.players[G.turn],c=COL[G.turn];
+  app.innerHTML=`${lights()}${chips(G.turn)}
+  <div class="marq board"><div class="cat">${EMO[q[0]]} ${q[0]}</div>
+  <div class="kick">Question ${G.qi+1} · We asked 100 Aussies</div>
+  <div class="qt">“${esc(q[1])}”</div>
+  <div class="kick pk">What percentage said yes?</div></div>
+  <div class="podium" style="border-color:${c}"><div class="who" style="background:${c}">${esc(p.name)}${G.players.length>1?' · you’re up!':''}</div>
+  <div class="led"><span id="v">50</span>%</div>
+  <input type="range" id="r" min="0" max="100" value="50">
+  <button class="btn" id="lock">LOCK IT IN!</button></div>`;
+  tone(440,.15,'triangle');
+  const r=$('#r');r.oninput=()=>{$('#v').textContent=r.value;tone(300+r.value*5,.03,'square',.02)};
+  $('#lock').onclick=()=>{tone(880,.15,'triangle');G.guesses[G.turn]=+r.value;G.turn++;G.turn<G.players.length?intro():reveal()};
+}
+function reveal(){
+  const q=G.qs[G.qi],act=q[2],multi=G.players.length>1;
+  const list=G.players.map((p,i)=>({i,name:p.name,g:G.guesses[i],d:Math.abs(G.guesses[i]-act),pts:0}));
+  if(multi){const ds=[...new Set(list.map(x=>x.d))].sort((a,b)=>a-b);list.forEach(x=>{const k=ds.indexOf(x.d);x.pts=k===0?3:k===1?2:k===2?1:0;if(x.d===0)x.pts+=2})}
+  else{const x=list[0];x.pts=x.d===0?5:x.d<=5?3:x.d<=10?2:x.d<=20?1:0}
+  list.forEach(x=>G.players[x.i].score+=x.pts);
+  const bull=list.some(x=>x.d===0);
+  list.sort((a,b)=>a.d-b.d);
+  const medal=['🥇','🥈','🥉'];
+  app.innerHTML=`${lights()}
+  <div class="marq board"><div class="cat">${EMO[q[0]]} ${q[0]}</div><div class="qt" style="font-size:1.2rem">“${esc(q[1])}”</div>
+  <div class="kick pk">The survey says…</div><div class="led" style="font-size:5rem;margin-top:10px"><span id="cnt">0</span>%</div></div>
+  <div class="track" id="trk"><div class="fill" id="fl"></div>${list.map(x=>`<span class="pin" style="left:${x.g}%;background:${COL[x.i]}">${esc(x.name.slice(0,8))}</span>`).join('')}</div>
+  <div class="ticks"><span>0</span><span>50</span><span>100</span></div>
+  <div id="after" style="visibility:hidden">
+  ${bull?'<div class="flash">🎯 BULLSEYE!</div>':''}
+  <div class="marq" style="margin-top:18px;padding:10px 16px">${list.map((x,i)=>`<div class="rrow${i===0?' first':''}" style="animation-delay:${i*.25}s"><span>${multi&&i<3?medal[i]:''} <b>${esc(x.name)}</b><em>guessed ${x.g}% · off by ${x.d}${x.d===0?' · exact!':''}</em></span><span class="pts">${x.pts?'+'+x.pts:'0'}</span></div>`).join('')}</div>
+  ${chips(-1)}<button class="btn" id="nx">${G.qi<9?'NEXT QUESTION ▶':'FINAL RESULTS ▶'}</button></div>`;
+  let t0=null;const dur=1800;
+  const step=ts=>{t0=t0||ts;const k=Math.min(1,(ts-t0)/dur),e=1-Math.pow(1-k,3),v=Math.round(act*e);
+    if(v!==+$('#cnt').textContent){$('#cnt').textContent=v;if(v%2===0)tone(200+v*6,.03,'square',.03)}
+    $('#fl').style.width=act*e+'%';
+    if(k<1)requestAnimationFrame(step);else{document.querySelectorAll('.pin').forEach(p=>p.classList.add('show'));$('#after').style.visibility='visible';bull?(fan(),confetti()):tone(988,.4,'triangle',.08)}};
+  requestAnimationFrame(step);
+  $('#nx').onclick=()=>{G.qi++;G.turn=0;G.guesses=[];G.qi<10?intro():final()};
+}
+function final(){
+  const s=G.players.map((p,i)=>({...p,i})).sort((a,b)=>b.score-a.score),top=s[0].score;
+  const w=s.filter(p=>p.score===top).map(p=>esc(p.name)).join(' & ');
+  fan();confetti();
+  app.innerHTML=`<div class="logo" style="font-size:2.4rem"><small>GAME</small>OVER</div>
+  <div class="marq board"><div style="font-size:4rem">🏆</div><div class="kick">${G.players.length>1?'And the winner is…':'Your final score'}</div>
+  <div class="win">${G.players.length>1?w:top+' points'}</div></div>
+  <div class="marq" style="padding:10px 16px">${s.map((p,i)=>`<div class="rrow${i===0?' first':''}" style="animation-delay:${i*.2}s"><span>${['🥇','🥈','🥉'][i]||'🎤'} <b style="color:${COL[p.i]}">${esc(p.name)}</b></span><span class="pts">${p.score} pts</span></div>`).join('')}</div>
+  <button class="btn" id="again">PLAY AGAIN</button><button class="btn alt" id="hm">CHANGE CONTESTANTS</button>`;
+  $('#again').onclick=start;$('#hm').onclick=home;
+}
+home();
+</script>
+</body>
+</html>

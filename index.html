@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Bullfrog’s Pond</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#06180d;--card:#0f2a19;--tx:#ecfff3;--mu:#8fc9a5;--ac:#22c55e;--ac2:#bef264;--ln:#1f5c3a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#06180d}}
+:root[data-theme="dark"]{--bg:#06180d}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px);min-height:100%;background:var(--bg)}
+body{margin:0;min-height:100vh;background:linear-gradient(160deg,#052e16 0%,#0b3d1e 45%,#14532d 100%) fixed;color:var(--tx);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+header{text-align:center;padding:36px 16px 8px}
+h1{margin:0;font-size:clamp(1.9rem,6vw,3.2rem);background:linear-gradient(90deg,#bef264,#22c55e 55%,#15803d);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{color:var(--mu);margin:6px 0 0}
+main{max-width:860px;margin:0 auto;padding:16px}
+.view{display:none}.view.on{display:block}
+.big{display:flex;flex-direction:column;gap:14px;max-width:420px;margin:24px auto 12px}
+button,a.btn,input{font:inherit}
+button,a.btn{cursor:pointer;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:10px 16px;text-decoration:none;text-align:center}
+.nb{padding:20px;font-size:1.3rem;font-weight:800;letter-spacing:2px;display:block}
+.nb.pri{background:linear-gradient(135deg,#22c55e,#15803d);border-color:#4ade80}
+.sm{padding:10px;font-size:1rem;letter-spacing:0;font-weight:600}
+.live{max-width:720px;margin:16px auto}
+.live .vid{aspect-ratio:16/9;width:100%;border:1px solid var(--ln);border-radius:12px;overflow:hidden;background:#000}
+.live iframe{width:100%;height:100%;border:0}
+.badge{display:inline-block;background:#dc2626;color:#fff;font-weight:700;font-size:.8rem;padding:2px 10px;border-radius:99px;margin-bottom:6px}
+.soc{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:22px auto;max-width:520px}
+.soc a{width:46px;height:46px;padding:0;display:grid;place-items:center;border-radius:50%}.soc svg{width:24px;height:24px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chips button.on{background:var(--ac);border-color:var(--ac);color:#052e16;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card .em{font-size:2.2rem}.card h3{margin:0}.card p{margin:0;color:var(--mu);font-size:.92rem;flex:1}
+.tag{align-self:flex-start;font-size:.75rem;padding:3px 10px;border-radius:99px;background:#14532d;color:var(--ac2)}
+.tag.ti{background:var(--ac);color:#052e16;font-weight:700}
+h2{margin:8px 0}.mu{color:var(--mu)}
+.bar{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.rt{width:100%;height:240px;border-radius:16px;border:0;font-size:1.4rem;font-weight:700;color:#fff}
+.rt.wait{background:#991b1b}.rt.go{background:#16a34a}.rt.idle{background:#15803d}
+.save{display:flex;gap:8px;margin:10px 0}
+input{width:100%;background:#071f12;color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:10px}
+.lb ol{padding-left:24px;margin:6px 0}.lb li{padding:4px 0}.lb li span{display:inline-block;min-width:140px}
+iframe.game{width:100%;height:78vh;min-height:480px;border:1px solid var(--ln);border-radius:12px;background:#000}
+.stage{margin-top:12px}
+#v-play.full{position:fixed;inset:0;z-index:50;background:var(--bg);padding:8px;overflow:auto;display:none;flex-direction:column}
+#v-play.full.on{display:flex}
+#v-play.full .stage{flex:1;display:flex;flex-direction:column;margin-top:6px}
+#v-play.full iframe.game{flex:1;height:auto;min-height:0}
+</style></head><body>
+<header><h1>Bullfrog’s Pond</h1><p>Hop in. Play something.</p></header>
+<main>
+<section id="v-home" class="view on">
+ <div class="big">
+  <a class="nb pri btn" href="#games">GAMES</a>
+  <a class="nb btn" href="https://twitch.tv/Bullfrog" target="_blank" rel="noopener">TWITCH</a>
+  <button class="sm" id="wl">📺 Watch the stream here</button>
+ </div>
+ <div class="live" id="live"></div>
+ <div class="soc" id="soc"></div>
+</section>
+<section id="v-games" class="view">
+ <a class="btn" href="#">← Home</a>
+ <h2>Games</h2><p class="mu">Pick a category or just dive in.</p>
+ <div class="chips" id="chips"></div><div class="grid" id="grid"></div>
+</section>
+<section id="v-play" class="view">
+ <div class="bar"><a class="btn" href="#games">← All games</a><button id="fs">⛶ Full screen</button></div>
+ <h2 id="pt"></h2><div class="stage" id="stage"></div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const games=[
+ {id:'wrestle-royale',t:'Wrestle Royale',c:'Twitch Interactive',e:'🤼',d:'Chat types !join to enter the ring. Last one standing wins.',k:'frame'},
+ {id:'wrestle-bingo',t:'Wrestle Bingo',c:'Party',e:'🎯',d:'Ringside bingo for wrestling fans.',k:'frame'},
+ {id:'the-hundred',t:'The Hundred',c:'Trivia',e:'💯',d:'Guess the percentage.',k:'frame'},
+ {id:'reaction-test',t:'Reaction Test',c:'Arcade',e:'⚡',d:'Click the moment the screen turns green. Beat the leaderboard.',k:'react'}
+];
+const socials=[['X','https://x.com/BullfrogFunTime'],['YouTube','https://www.youtube.com/bullfroggy'],['Instagram','https://www.instagram.com/bullfroggy_'],['Kick','https://kick.com/Bullfrog'],['Spotify','https://open.spotify.com/playlist/2ki0i3K0JDXTSAYL9wROuL?si=67fe332251d44564&nd=1&dlsi=750ba058430f4838'],['TikTok','https://tiktok.com/@bullfrogfuntime'],['Discord','https://discord.gg/SdU6HsVTz9']];
+const ICONS={"X": ["#ffffff", "<path fill=\"currentColor\" d=\"M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z\"/>"], "YouTube": ["#ff3b3b", "<path fill=\"currentColor\" d=\"M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z\"/>"], "Instagram": ["#ff5a8a", "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"5.2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"4.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"17.4\" cy=\"6.6\" r=\"1.3\" fill=\"currentColor\"/>"], "Kick": ["#53fc18", "<path fill=\"currentColor\" d=\"M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z\"/>"], "Spotify": ["#1ed760", "<circle cx=\"12\" cy=\"12\" r=\"11\" fill=\"currentColor\"/><g fill=\"none\" stroke=\"#06180d\" stroke-width=\"1.9\" stroke-linecap=\"round\"><path d=\"M5.8 8.9c4-1.2 8.6-.9 12.4 1.3\"/><path d=\"M6.5 12.4c3.4-.9 6.9-.6 9.9 1.2\"/><path d=\"M7.3 15.7c2.7-.6 5.2-.3 7.5 1\"/></g>"], "TikTok": ["#ffffff", "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M14.2 3v11.3a3.7 3.7 0 1 1-3.7-3.7M14.2 3c.3 2.6 2.2 4.5 5.1 4.8\"/>"], "Discord": ["#7983ff", "<path fill=\"currentColor\" d=\"M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z\"/>"]};
+let cat='All',stop=null,native=false,liveOn=false;
+function el(t,c,x){const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n}
+socials.forEach(([n,u])=>{const a=el('a','btn','');a.href=u;a.target='_blank';a.rel='noopener';a.title=n;a.setAttribute('aria-label',n);a.style.color=ICONS[n][0];a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[n][1]+'</svg>';$('soc').append(a)});
+// live player
+function showLive(isLive){if(liveOn)return;liveOn=true;const w=$('live');w.textContent='';
+ if(isLive)w.append(el('span','badge','🔴 LIVE NOW'));
+ const v=el('div','vid'),f=document.createElement('iframe');f.title='Bullfrog on Twitch';f.allowFullscreen=true;
+ f.src='https://player.twitch.tv/?channel=bullfrog&muted=true&parent='+encodeURIComponent(location.hostname);v.append(f);
+ const l=el('a','mu','Player not loading? Watch on Twitch');l.href='https://twitch.tv/Bullfrog';l.target='_blank';l.rel='noopener';l.style.display='block';l.style.marginTop='6px';w.append(v,l)}
+$('wl').onclick=()=>showLive(false);
+(async()=>{try{const c=new AbortController();setTimeout(()=>c.abort(),4000);const r=await fetch('https://decapi.me/twitch/uptime/bullfrog',{signal:c.signal});const t=(await r.text()).toLowerCase();
+ if(r.ok&&t&&!/offline|error|not found/.test(t))showLive(true)}catch(e){}})();
+// navigation
+function drawGames(){
+ const cats=['All',...new Set(games.map(g=>g.c))],ch=$('chips');ch.textContent='';
+ cats.forEach(c=>{const b=el('button',c===cat?'on':'',c);b.onclick=()=>{cat=c;drawGames()};ch.append(b)});
+ const gr=$('grid');gr.textContent='';
+ games.filter(g=>cat==='All'||g.c===cat).forEach(g=>{
+  const cd=el('div','card');cd.append(el('div','em',g.e),el('h3','',g.t),el('span','tag'+(g.c==='Twitch Interactive'?' ti':''),g.c),el('p','',g.d));
+  const a=el('a','btn','Play');a.href='#game-'+g.id;cd.append(a);gr.append(cd)})}
+function show(v){['home','games','play'].forEach(x=>$('v-'+x).classList.toggle('on',x===v))}
+function setFull(on){const v=$('v-play');v.classList.toggle('full',on);$('fs').textContent=on?'✕ Exit full screen':'⛶ Full screen';
+ if(on){const d=document.documentElement,p=d.requestFullscreen&&d.requestFullscreen();if(p&&p.then)p.then(()=>{native=true}).catch(()=>{})}
+ else if(document.fullscreenElement){native=false;document.exitFullscreen().catch(()=>{})}}
+$('fs').onclick=()=>setFull(!$('v-play').classList.contains('full'));
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&native){native=false;setFull(false)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('v-play').classList.contains('full'))setFull(false)});
+function clean(){if(stop){stop();stop=null}$('stage').textContent=''}
+function route(){
+ setFull(false);clean();const h=location.hash.slice(1);
+ if(h==='games'){drawGames();show('games')}
+ else if(h.startsWith('game-')){const g=games.find(x=>'game-'+x.id===h);if(g){$('pt').textContent=g.t;show('play');play(g)}else show('home')}
+ else show('home');
+ window.scrollTo(0,0)}
+function play(g){const s=$('stage');
+ if(g.k==='frame'){
+  const f=document.createElement('iframe');f.className='game';f.title=g.t;f.setAttribute('allow','fullscreen');f.src='games/'+g.id+'.html';s.append(f)}
+ if(g.k==='react')reaction(s)}
+// reaction test + leaderboard
+function reaction(s){
+ let tm,t0,st,last=null,unsub=null,db=null,rows=[];const LK='rtBoard';
+ const b=el('button','rt idle',''),save=el('div','save'),lb=el('div','lb'),note=el('p','mu','Loading leaderboard…');
+ const inp=el('input');inp.maxLength=16;inp.placeholder='Your name';inp.setAttribute('aria-label','Your name');try{inp.value=localStorage.getItem('rtName')||''}catch(e){}
+ const sb=el('button','','Save score');save.append(inp,sb);save.style.display='none';
+ const drawBoard=()=>{lb.textContent='';const ol=el('ol');rows.slice(0,10).forEach(r=>{const li=el('li'),n=el('span','',String(r.name||'Anon')),m=el('b','',Number(r.ms)+' ms');li.append(n,m);ol.append(li)});
+  lb.append(el('h3','','🏆 Fastest reactions'),rows.length?ol:el('p','mu','No scores yet. Be the first!'),note)};
+ const loadLocal=()=>{try{return JSON.parse(localStorage.getItem(LK)||'[]')}catch(e){return[]}};
+ const localView=()=>{rows=loadLocal().sort((a,c)=>a.ms-c.ms);note.textContent='Scores are saved on this device only.';drawBoard()};
+ const arm=()=>{st='wait';last=null;save.style.display='none';b.className='rt wait';b.textContent='Wait for green…';tm=setTimeout(()=>{st='go';b.className='rt go';b.textContent='CLICK!';t0=performance.now()},1000+Math.random()*3000)};
+ b.onclick=()=>{if(st==='wait'){clearTimeout(tm);st='idle';b.className='rt idle';b.textContent='Too soon! Click to retry'}
+  else if(st==='go'){const ms=Math.round(performance.now()-t0);st='idle';last=ms;b.className='rt idle';b.textContent=ms+' ms. Click to retry';save.style.display='flex'}else arm()};
+ sb.onclick=async()=>{const name=inp.value.trim().slice(0,16);if(!name||last==null)return;try{localStorage.setItem('rtName',name)}catch(e){}
+  const id=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24)||'player',ms=last;save.style.display='none';
+  if(db){try{const ref=db.collection('reaction').doc(id),sn=await ref.get();if(sn.exists&&sn.data().ms<=ms)note.textContent='Your best is still '+sn.data().ms+' ms.';else await ref.set({name,ms,ts:Date.now()});drawBoard();return}catch(e){}}
+  const a=loadLocal(),i=a.findIndex(r=>r.id===id);if(i<0||a[i].ms>ms){if(i>=0)a.splice(i,1);a.push({id,name,ms})}
+  try{localStorage.setItem(LK,JSON.stringify(a.sort((x,y)=>x.ms-y.ms).slice(0,50)))}catch(e){}localView()};
+ s.append(b,save,lb);arm();drawBoard();stop=()=>{clearTimeout(tm);if(unsub)try{unsub()}catch(e){}};
+ (async()=>{try{db=window.claude?await claude.use('db'):null}catch(e){db=null}
+  if(!db){localView();return}
+  try{unsub=db.collection('reaction').orderBy('ms','asc').limit(10).onSnapshot(sn=>{rows=sn.docs.map(d=>d.data());note.textContent='Shared leaderboard.';drawBoard()},()=>{db=null;localView()})}catch(e){db=null;localView()}})()}
+window.addEventListener('hashchange',route);route();
+</script></body></html>
