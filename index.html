@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Bullfrog’s Pond</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#06180d;--card:#0f2a19;--tx:#ecfff3;--mu:#8fc9a5;--ac:#22c55e;--ac2:#bef264;--ln:#1f5c3a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#06180d}}
@@ -8,17 +9,19 @@
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px);min-height:100%;background:var(--bg)}
 body{margin:0;min-height:100vh;background:linear-gradient(160deg,#052e16 0%,#0b3d1e 45%,#14532d 100%) fixed;color:var(--tx);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
 header{text-align:center;padding:36px 16px 8px}
-h1{margin:0;font-size:clamp(1.9rem,6vw,3.2rem);background:linear-gradient(90deg,#bef264,#22c55e 55%,#15803d);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{margin:0;font:400 clamp(2rem,7vw,3.8rem)/1.1 'Bowlby One','Arial Black',Impact,sans-serif;letter-spacing:2px;color:transparent;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(110deg,transparent 44%,rgba(255,255,255,.95) 50%,transparent 56%),linear-gradient(90deg,#bef264,#22c55e 55%,#15803d);background-size:250% 100%,100% 100%;background-repeat:no-repeat;background-position:95% 0,0 0;filter:drop-shadow(0 3px 0 #052e16);animation:shine 30s 2s infinite}
+@keyframes shine{0%{background-position:95% 0,0 0}5%{background-position:5% 0,0 0}5.01%,100%{background-position:95% 0,0 0}}
+@media(prefers-reduced-motion:reduce){h1{animation:none}}
 header p{color:var(--mu);margin:6px 0 0}
-main{max-width:860px;margin:0 auto;padding:16px}
+main{max-width:1100px;margin:0 auto;padding:16px}main.wide{max-width:1400px}
 .view{display:none}.view.on{display:block}
-.big{display:flex;flex-direction:column;gap:14px;max-width:420px;margin:24px auto 12px}
+.big{display:flex;flex-direction:column;gap:14px}.home{display:grid;grid-template-columns:minmax(200px,320px) minmax(0,1fr);gap:24px;align-items:start;margin-top:20px}.ph{aspect-ratio:16/9;display:grid;place-items:center;border:1px dashed var(--ln);border-radius:12px}@media(max-width:700px){.home{grid-template-columns:1fr}}.nb.tw{display:flex;align-items:center;justify-content:center;gap:12px;background:linear-gradient(135deg,#9146ff,#6a2fd8);border-color:#b48cff}.tw svg{width:28px;height:28px;fill:#fff}
 button,a.btn,input{font:inherit}
 button,a.btn{cursor:pointer;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:10px 16px;text-decoration:none;text-align:center}
 .nb{padding:20px;font-size:1.3rem;font-weight:800;letter-spacing:2px;display:block}
 .nb.pri{background:linear-gradient(135deg,#22c55e,#15803d);border-color:#4ade80}
 .sm{padding:10px;font-size:1rem;letter-spacing:0;font-weight:600}
-.live{max-width:720px;margin:16px auto}
+.live{margin:0}
 .live .vid{aspect-ratio:16/9;width:100%;border:1px solid var(--ln);border-radius:12px;overflow:hidden;background:#000}
 .live iframe{width:100%;height:100%;border:0}
 .badge{display:inline-block;background:#dc2626;color:#fff;font-weight:700;font-size:.8rem;padding:2px 10px;border-radius:99px;margin-bottom:6px}
@@ -45,15 +48,16 @@ iframe.game{width:100%;height:78vh;min-height:480px;border:1px solid var(--ln);b
 #v-play.full .stage{flex:1;display:flex;flex-direction:column;margin-top:6px}
 #v-play.full iframe.game{flex:1;height:auto;min-height:0}
 </style></head><body>
-<header><h1>Bullfrog’s Pond</h1><p>Hop in. Play something.</p></header>
-<main>
+<header><h1>BULLFROG’S POND</h1><p>Hop in. Play something.</p></header>
+<main id="main">
 <section id="v-home" class="view on">
- <div class="big">
-  <a class="nb pri btn" href="#games">GAMES</a>
-  <a class="nb btn" href="https://twitch.tv/Bullfrog" target="_blank" rel="noopener">TWITCH</a>
-  <button class="sm" id="wl">📺 Watch the stream here</button>
+ <div class="home">
+  <div class="big">
+   <a class="nb pri btn" href="#games">GAMES</a>
+   <a class="nb tw btn" href="https://twitch.tv/Bullfrog" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.43l-3 3v-3H6.857V1.714h13.714Z"/></svg>TWITCH</a>
+  </div>
+  <div class="live" id="live"><div class="ph"><button class="sm" id="wl">📺 Watch the stream here</button></div></div>
  </div>
- <div class="live" id="live"></div>
  <div class="soc" id="soc"></div>
 </section>
 <section id="v-games" class="view">
@@ -71,8 +75,10 @@ iframe.game{width:100%;height:78vh;min-height:480px;border:1px solid var(--ln);b
 const $=id=>document.getElementById(id);
 const games=[
  {id:'wrestle-royale',t:'Wrestle Royale',c:'Twitch Interactive',e:'🤼',d:'Chat types !join to enter the ring. Last one standing wins.',k:'frame'},
- {id:'wrestle-bingo',t:'Wrestle Bingo',c:'Party',e:'🎯',d:'Ringside bingo for wrestling fans.',k:'frame'},
- {id:'the-hundred',t:'The Hundred',c:'Trivia',e:'💯',d:'Guess the percentage.',k:'frame'},
+ {id:'wrestle-bingo',t:'Wrestle Bingo',c:'Twitch Interactive',e:'🎯',d:'Ringside bingo for wrestling fans.',k:'frame'},
+ {id:'guess-the-wrestling-word',t:'Guess The Wrestling Word',c:'Twitch Interactive',e:'🔤',d:'Letters appear every 10 seconds. First viewer to type the word in chat wins.',k:'frame'},
+ {id:'wheel-spin',t:'Wheel Spin',c:'Twitch Interactive',e:'🎡',d:'A 3D wheel with your own entries, or a Twitch wheel where chat types !join. 10 second spin.',k:'frame'},
+ {id:'the-hundred',t:'The Hundred',c:'Trivia',e:'💯',d:'Guess the percentage. Now with wrestling questions.',k:'frame'},
  {id:'reaction-test',t:'Reaction Test',c:'Arcade',e:'⚡',d:'Click the moment the screen turns green. Beat the leaderboard.',k:'react'}
 ];
 const socials=[['X','https://x.com/BullfrogFunTime'],['YouTube','https://www.youtube.com/bullfroggy'],['Instagram','https://www.instagram.com/bullfroggy_'],['Kick','https://kick.com/Bullfrog'],['Spotify','https://open.spotify.com/playlist/2ki0i3K0JDXTSAYL9wROuL?si=67fe332251d44564&nd=1&dlsi=750ba058430f4838'],['TikTok','https://tiktok.com/@bullfrogfuntime'],['Discord','https://discord.gg/SdU6HsVTz9']];
@@ -97,7 +103,7 @@ function drawGames(){
  games.filter(g=>cat==='All'||g.c===cat).forEach(g=>{
   const cd=el('div','card');cd.append(el('div','em',g.e),el('h3','',g.t),el('span','tag'+(g.c==='Twitch Interactive'?' ti':''),g.c),el('p','',g.d));
   const a=el('a','btn','Play');a.href='#game-'+g.id;cd.append(a);gr.append(cd)})}
-function show(v){['home','games','play'].forEach(x=>$('v-'+x).classList.toggle('on',x===v))}
+function show(v){['home','games','play'].forEach(x=>$('v-'+x).classList.toggle('on',x===v));$('main').classList.toggle('wide',v==='play')}
 function setFull(on){const v=$('v-play');v.classList.toggle('full',on);$('fs').textContent=on?'✕ Exit full screen':'⛶ Full screen';
  if(on){const d=document.documentElement,p=d.requestFullscreen&&d.requestFullscreen();if(p&&p.then)p.then(()=>{native=true}).catch(()=>{})}
  else if(document.fullscreenElement){native=false;document.exitFullscreen().catch(()=>{})}}

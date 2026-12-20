@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ringside Bingo</title>
+<title>Wrestle Bingo</title>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Barlow:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{--mat:#101a3a;--post:#1b2a59;--rope:#e0243f;--gold:#f6c445;--ink:#f4f6ff}
@@ -147,10 +147,11 @@ body.open #tab{left:280px}body{transition:padding .3s}
 @media(min-width:1100px){body.open{padding-left:280px}}
 #drawer #called{display:grid;gap:6px;justify-content:stretch}#drawer #called span{display:flex;align-items:center;gap:10px;border-radius:10px;padding:9px 12px;border:0}
 #called img{width:30px;height:40px;object-fit:cover;border-radius:4px}
+@media(min-width:620px){main{grid-template-columns:minmax(0,1fr) minmax(250px,34%);gap:14px;padding:14px}#stage,main>aside{padding:14px}}
+@media(min-width:901px){.need{justify-self:end;margin-left:0;margin-right:calc(50% + 165px);width:min(240px,18vw)}}
 </style></head><body>
-<header><h1>Ringside Bingo</h1>
-<input id="chan" placeholder="Twitch channel name" aria-label="Twitch channel">
-<button id="conn" class="go">Connect chat</button><span id="status">Not connected</span>
+<header><h1>Wrestle Bingo</h1>
+<button id="conn" class="go">Connect to Bullfrog</button><span id="status">Not connected</span>
 <select id="size" aria-label="Card size"><option value="3">3×3 card</option><option value="4" selected>4×4 card</option><option value="5">5×5 card</option></select>
 <select id="mode" aria-label="Win rule"><option value="full">Win: full card</option><option value="line">Win: one line</option></select>
 </header>
@@ -182,7 +183,7 @@ let due;
 function publish(){if(VIEW||due)return;due=setTimeout(()=>{due=0;
  const d={g:S.game,z:S.size,r:S.roster,c:S.called.map(n=>S.roster.indexOf(n)),p:Object.keys(S.players),w:S.winner};
  let body=JSON.stringify(d);if(new Blob([body]).size>3900)body=JSON.stringify({...d,p:null});
- fetch("https://ntfy.sh/rsb-"+S.code,{method:"POST",body}).then(r=>{if(!r.ok)throw 0}).catch(()=>$("sync").textContent="Viewer cards are not updating. The relay may be busy or at its daily limit.")},6000)}
+ fetch("https://ntfy.sh/rsb-"+S.code,{method:"POST",body}).then(r=>{if(!r.ok)throw 0}).catch(()=>$("sync").textContent="Viewer cards are not updating. The relay may be busy or at its daily limit.")},1500)}
 const save=()=>{try{localStorage.rsb=JSON.stringify(S)}catch(e){}publish()};
 const el=(t,text,cls)=>{const e=document.createElement(t);e.textContent=text||"";if(cls)e.className=cls;return e};
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -275,7 +276,7 @@ async function walkout(pick){
  const w=$("walk"),beams=[0,1,2,3].map(i=>{const d=el("div","","beam");d.style.cssText=`--h:${[45,350,220,280][i]};margin-left:${i*30-45}vw;animation-delay:-${i*.4}s`;return d});
  const p=idle().cloneNode(true);idle();w.className="";w.replaceChildren(p);w.style.display="grid";
  p.classList.add("shake");riser(.9);rip();await wait(900);await ripPack(p,w);
- w.replaceChildren(...beams);riser(2.5);await wait(2500);
+ w.replaceChildren(...beams);riser(1.7);await wait(1700);
  w.append(cardArt(pick));fx(w,"flash");hit(0);shimmer(.15);crowd(.3,3);await wait(600);fx(w,"quake");hit(0);
  for(let i=0;i<6;i++){boom(70);await wait(300)}
  await wait(1600);
@@ -330,8 +331,7 @@ function tick(){cx.clearRect(0,0,cv.width,cv.height);bits=bits.filter(b=>b.y<cv.
  if(bits.length)requestAnimationFrame(tick);else running=false}
 
 function connect(){
- const ch=$("chan").value.trim().replace(/^#|.*twitch\.tv\//g,"").toLowerCase();
- if(!ch){$("status").textContent="Enter your channel name";return}
+ const ch="bullfrog";
  S.chan=ch;save();clearTimeout(retry);if(ws){ws.onclose=null;ws.close()}
  $("status").textContent="Connecting…";
  ws=new WebSocket("wss://irc-ws.chat.twitch.tv:443");
@@ -363,25 +363,26 @@ $("packart").onchange=e=>{const f=e.target.files[0];if(!f)return;use("__pack",f)
  db.then(d=>d.transaction("art","readwrite").objectStore("art").put(f,"__pack")).catch(()=>{})};
 $("packreset").onclick=()=>{delete art.__pack;$("packart").value="";if(!busy)idle();db.then(d=>d.transaction("art","readwrite").objectStore("art").delete("__pack")).catch(()=>{})};
 $("tab").onclick=()=>{$("tab").setAttribute("aria-expanded",document.body.classList.toggle("open"));render()};
-$("roster").value=S.roster.join("\n");$("chan").value=S.chan;idle();render();
-$("link").value=(location.protocol.startsWith("http")?location.origin+location.pathname:"YOUR-SITE-ADDRESS")+"?game="+S.code;
+$("roster").value=S.roster.join("\n");idle();render();
+$("link").value=(location.protocol.startsWith("http")?location.origin+location.pathname:"Open this game from the GitHub site to get the link")+"?game="+S.code;
 $("copy").onclick=()=>{$("link").select();navigator.clipboard?.writeText($("link").value);$("copy").textContent="Copied"};
 function viewer(){
- document.body.innerHTML=`<div id="me"><h1>Ringside Bingo</h1><p>Enter your Twitch username to see your card.</p>
+ document.body.innerHTML=`<div id="me"><h1>Wrestle Bingo</h1><p>Enter your Twitch username to see your card.</p>
  <input id="who" placeholder="Twitch username" aria-label="Twitch username" autocapitalize="off"> <button id="look" class="go">Show my card</button><p id="msg" role="status"></p><div id="mine"></div></div>`;
  let data,user="";
  const draw=()=>{const m=$("msg"),box=$("mine");box.replaceChildren();
   if(!user){m.textContent="";return}
-  if(!data){m.textContent="Waiting for the host's game. This page checks every 15 seconds.";return}
+  if(!data){m.textContent="Waiting for the host's game. This page checks every 5 seconds.";return}
   if(data.p&&!data.p.includes(user)){m.textContent=`${user} isn't in this game yet. Type !join in Twitch chat.`;return}
   const card=deal(data.r,data.g+user,data.z),called=new Set(data.c.map(i=>data.r[i])),g=el("div","","grid");
   g.style.gridTemplateColumns=`repeat(${data.z},1fr)`;card.forEach(n=>g.append(el("div",n,called.has(n)?"on":"")));box.append(g);
   m.textContent=(data.w?`Winner: ${data.w}. `:"")+`${card.filter(n=>!called.has(n)).length} still to collect.`+(data.p?"":" You're only entered if you typed !join.")};
  const load=()=>fetch(`https://ntfy.sh/rsb-${encodeURIComponent(VIEW)}/json?poll=1&since=latest`).then(r=>r.text()).then(t=>{
   const line=t.trim().split("\n").pop();if(line)data=JSON.parse(JSON.parse(line).message);draw()}).catch(()=>{$("msg").textContent="Can't reach the game right now. Trying again."});
- $("look").onclick=()=>{user=$("who").value.trim().replace(/^@/,"").toLowerCase();draw();load()};
+ $("look").onclick=()=>{user=$("who").value.trim().replace(/^@/,"").toLowerCase();try{localStorage.rsbUser=user}catch(e){}draw();load()};
  $("who").onkeydown=e=>{if(e.key=="Enter")$("look").click()};
- setInterval(load,15000);load();
+ try{$("who").value=new URLSearchParams(location.search).get("user")||localStorage.rsbUser||""}catch(e){}if($("who").value)$("look").click();
+ setInterval(load,5000);load();
 }
 if(VIEW)viewer();else publish();
 </script></body></html>
