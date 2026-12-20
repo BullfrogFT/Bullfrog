@@ -105,6 +105,7 @@ const bodyM=cyl(5.95,.7,0x120a2e,{metalness:.3});bodyM.position.z=-.15;rig.add(b
 const fring=M(new THREE.RingGeometry(5.2,5.8,96),0x120a2e,{metalness:.3,side:THREE.DoubleSide});fring.position.z=.4;rig.add(fring);
 [[5.8,.09],[5.2,.07]].forEach(([r,t])=>{const m=M(new THREE.TorusGeometry(r,t,12,96),0xf5c542,GOLD);m.position.z=.43;rig.add(m)});
 const rim=M(new THREE.TorusGeometry(5.04,.1,12,96),0xf5c542,GOLD);rim.position.z=.33;wheel.add(rim);
+const hubc=cyl(.42,.22,0x120a2e,{metalness:.3});hubc.position.z=.42;wheel.add(hubc);[.42,.2].forEach(r=>{const m=M(new THREE.TorusGeometry(r,.045,10,48),0xf5c542,GOLD);m.position.z=.53;wheel.add(m)});
 // working lights: bulbs + glow + real point lights
 const gc=document.createElement('canvas');gc.width=gc.height=64;{const g=gc.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,240,170,1)');gr.addColorStop(.35,'rgba(255,200,60,.55)');gr.addColorStop(1,'rgba(255,180,0,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)}
 const glowTex=new THREE.CanvasTexture(gc),NB=40,bulbs=[],glows=[];
