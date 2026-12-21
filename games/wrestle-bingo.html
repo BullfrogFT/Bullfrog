@@ -149,9 +149,10 @@ body.open #tab{left:280px}body{transition:padding .3s}
 #called img{width:30px;height:40px;object-fit:cover;border-radius:4px}
 @media(min-width:620px){main{grid-template-columns:minmax(0,1fr) minmax(250px,34%);gap:14px;padding:14px}#stage,main>aside{padding:14px}}
 @media(min-width:901px){.need{justify-self:end;margin-left:0;margin-right:calc(50% + 165px);width:min(240px,18vw)}}
+[hidden]{display:none!important}
 </style></head><body>
 <header><h1>Wrestle Bingo</h1>
-<button id="conn" class="go">Connect to Bullfrog</button><span id="status">Not connected</span>
+<button id="conn" class="go">Connect to Bullfrog</button><span id="status">Not connected</span><button id="own">🔒 Owner</button>
 <select id="size" aria-label="Card size"><option value="3">3×3 card</option><option value="4" selected>4×4 card</option><option value="5">5×5 card</option></select>
 <select id="mode" aria-label="Win rule"><option value="full">Win: full card</option><option value="line">Win: one line</option></select>
 </header>
@@ -162,12 +163,35 @@ body.open #tab{left:280px}body{transition:padding .3s}
 <div class="acts"><button id="reset">New game</button><button id="test">Add test players</button><button id="draw">Draw random winner</button></div>
 
 <details><summary>Viewer card link</summary><p>Viewers type <b>!join</b> to play and <b>!card</b> to show their card on screen.</p><p><label>Viewer card link <input id="link" readonly size="34"></label> <button id="copy">Copy link</button></p><p id="sync"></p></details>
-<details><summary>Edit wrestlers and card art</summary>
+<details id="ownbox" hidden><summary>Edit wrestlers, cards and pack art (owner only)</summary>
 <p>One name per line. Changes apply at the next new game.</p><textarea id="roster"></textarea>
 <p>Wrestler photos (saved in this browser): name each file after the wrestler (e.g. “Becky Lynch.png”).</p><input type="file" id="art" accept="image/*" multiple><p>Custom pack image (portrait works best):</p><input type="file" id="packart" accept="image/*"> <button id="packreset">Use default pack</button></details>
 </section>
 <aside><h2 id="count"></h2><ol id="board"></ol></aside></main>
 <div class="modal" id="view"></div><div class="modal" id="win"></div><div id="walk"></div><canvas id="fx"></canvas>
+<script>const Owner=(()=>{
+ const K='bfOwnerH',SK='bfOwnerOK';let mem=null,memOK=false,css=false;
+ const gl=()=>{try{return localStorage.getItem(K)||mem}catch(e){return mem}},sl=v=>{mem=v;try{localStorage.setItem(K,v)}catch(e){}};
+ const gs=()=>{try{return sessionStorage.getItem(SK)==='1'}catch(e){return memOK}},ss=v=>{memOK=v;try{v?sessionStorage.setItem(SK,'1'):sessionStorage.removeItem(SK)}catch(e){}};
+ const sha=async s=>{try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('bfpond|'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const c of 'bfpond|'+s)h=((h<<5)+h+c.charCodeAt(0))|0;return 'f'+h}};
+ function style(){if(css)return;css=true;const s=document.createElement('style');
+  s.textContent='.ow-ov{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#000d;padding:14px;overflow:auto}.ow-bx{width:min(380px,100%);background:#10142a;color:#fff;border:1px solid #4a5390;border-radius:18px;padding:20px;font-family:system-ui,sans-serif;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px #000}.ow-bx h3{margin:0;font-size:1.2rem}.ow-bx p{margin:0;color:#aab3e6;font-size:.9rem;line-height:1.4}.ow-bx input,.ow-bx select{background:#070a1c;color:#fff;border:1px solid #4a5390;border-radius:10px;padding:10px;font:inherit;min-width:0}.ow-bx button{cursor:pointer;border-radius:10px;border:1px solid #4a5390;background:#1b2250;color:#fff;padding:9px 14px;font:inherit;font-weight:700}.ow-bx button.ow-go{background:linear-gradient(135deg,#8b5cf6,#6d28d9);border-color:#a78bfa}.ow-err{color:#fca5a5;min-height:1.2em;font-size:.85rem}.ow-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ow-row>input{flex:1}.ow-li{display:flex;gap:8px;align-items:center;background:#0b0f26;border-radius:8px;padding:5px 9px;font-size:.9rem;overflow-wrap:anywhere}.ow-li span{flex:1}.ow-li small{color:#8f9bd6}';
+  document.head.append(s)}
+ function modal(onOk){style();const has=!!gl(),ov=document.createElement('div');ov.className='ow-ov';
+  ov.innerHTML='<div class="ow-bx" role="dialog" aria-label="Owner login"><h3>🔒 '+(has?'Owner login':'Create owner password')+'</h3><p>'+(has?'Enter your owner password to edit this game.':'First time here: choose a password. It is stored only in this browser (hashed), so only you can use the owner tools on this device.')+'</p><input type="password" id="ow1" placeholder="Password" autocomplete="'+(has?'current-password':'new-password')+'">'+(has?'':'<input type="password" id="ow2" placeholder="Repeat password" autocomplete="new-password">')+'<div class="ow-err" id="owe"></div><button class="ow-go" id="owg">'+(has?'Log in':'Create password')+'</button><button id="owc">Cancel</button></div>';
+  document.body.append(ov);const q=i=>ov.querySelector('#'+i),close=()=>ov.remove();
+  const go=async()=>{const p=q('ow1').value;
+   if(!has){if(p.length<4){q('owe').textContent='Use at least 4 characters.';return}if(p!==q('ow2').value){q('owe').textContent='Passwords do not match.';return}await api.setup(p);close();onOk&&onOk();return}
+   if(await api.login(p)){close();onOk&&onOk()}else{await new Promise(r=>setTimeout(r,500));q('owe').textContent='Wrong password.'}};
+  q('owg').onclick=go;q('owc').onclick=close;ov.addEventListener('keydown',e=>{if(e.key==='Enter')go();if(e.key==='Escape')close()});q('ow1').focus()}
+ const api={unlocked:gs,has:()=>!!gl(),lock:()=>ss(false),modal,style,
+  async login(p){if(await sha(p)===gl()){ss(true);return true}return false},
+  async setup(p){sl(await sha(p));ss(true)},
+  async change(o,n){if(await sha(o)!==gl())return false;sl(await sha(n));return true},
+  need(onOk){if(gs())onOk();else modal(onOk)},
+  opened(id){try{if(sessionStorage.getItem('bfOwnerOpen')===id){sessionStorage.removeItem('bfOwnerOpen');return true}}catch(e){}return false}};
+ return api})();
+</script>
 <script>
 const $=id=>document.getElementById(id);
 const DEF="Cody Rhodes,Roman Reigns,Seth Rollins,CM Punk,Rhea Ripley,Becky Lynch,Bianca Belair,Charlotte Flair,Randy Orton,Drew McIntyre,Gunther,Jey Uso,Jimmy Uso,LA Knight,Liv Morgan,Bayley,IYO SKY,Tiffany Stratton,Kevin Owens,Sami Zayn,Damian Priest,Finn Balor,Dominik Mysterio,Rey Mysterio,Bron Breakker,The Rock,Stone Cold Steve Austin,The Undertaker,John Cena,Triple H".split(",");
@@ -364,6 +388,8 @@ $("packart").onchange=e=>{const f=e.target.files[0];if(!f)return;use("__pack",f)
 $("packreset").onclick=()=>{delete art.__pack;$("packart").value="";if(!busy)idle();db.then(d=>d.transaction("art","readwrite").objectStore("art").delete("__pack")).catch(()=>{})};
 $("tab").onclick=()=>{$("tab").setAttribute("aria-expanded",document.body.classList.toggle("open"));render()};
 $("roster").value=S.roster.join("\n");idle();render();
+if($("own")){const applyOwner=()=>{const u=Owner.unlocked();$("ownbox").hidden=!u;$("own").textContent=u?"🔓 Owner (log out)":"🔒 Owner"};
+ $("own").onclick=()=>{if(Owner.unlocked()){Owner.lock();applyOwner()}else Owner.need(()=>{applyOwner();$("ownbox").open=true})};applyOwner();if(Owner.unlocked()&&Owner.opened("wrestle-bingo"))$("ownbox").open=true}
 $("link").value=(location.protocol.startsWith("http")?location.origin+location.pathname:"Open this game from the GitHub site to get the link")+"?game="+S.code;
 $("copy").onclick=()=>{$("link").select();navigator.clipboard?.writeText($("link").value);$("copy").textContent="Copied"};
 function viewer(){

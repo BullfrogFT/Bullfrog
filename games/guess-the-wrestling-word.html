@@ -60,12 +60,12 @@ ol li:first-child{background:linear-gradient(90deg,#5b3d0a,#0e1650)}
 </style></head><body>
 <div class="app">
  <header class="bar"><div class="logo"><small>TWITCH INTERACTIVE</small>Guess the <b>Wrestling</b> Word</div>
-  <div class="conn"><span class="pill" id="st">⚪ Not connected</span><button class="pri" id="cn">Connect to Bullfrog</button></div></header>
+  <div class="conn"><span class="pill" id="st">⚪ Not connected</span><button class="pri" id="cn">Connect to Bullfrog</button><button id="own">🔒 Owner</button></div></header>
  <main class="grid">
   <section class="stage"><div class="sign" id="cat">Get ready</div>
    <div class="board"><div class="word" id="word"></div></div>
    <div class="status"><div class="timer" id="tm"><div><b id="tn">10</b></div></div>
-    <div class="hint"><div class="ins">A new letter appears every 10 seconds.</div><div class="ins">First viewer to type the word in chat wins!</div><div id="info"></div></div></div></section>
+    <div class="hint"><div class="ins">A new letter appears every <span id="secs">10</span> seconds.</div><div class="ins">First viewer to type the word in chat wins!</div><div id="info"></div></div></div></section>
   <aside class="side">
    <div class="card"><h3>Controls</h3><div class="row"><button class="go" id="start">START</button><button id="rev">Reveal letter</button></div>
     <label><input type="checkbox" id="auto" checked> Auto next word</label>
@@ -75,8 +75,32 @@ ol li:first-child{background:linear-gradient(90deg,#5b3d0a,#0e1650)}
  </main>
 </div>
 <div class="win" id="win"><div class="lab" id="wl">WINNER</div><div class="who" id="ww"></div><div class="ans" id="wa"></div><div><button class="go" id="nx">Next word</button> <button id="cl">Close</button></div></div>
+<script>const Owner=(()=>{
+ const K='bfOwnerH',SK='bfOwnerOK';let mem=null,memOK=false,css=false;
+ const gl=()=>{try{return localStorage.getItem(K)||mem}catch(e){return mem}},sl=v=>{mem=v;try{localStorage.setItem(K,v)}catch(e){}};
+ const gs=()=>{try{return sessionStorage.getItem(SK)==='1'}catch(e){return memOK}},ss=v=>{memOK=v;try{v?sessionStorage.setItem(SK,'1'):sessionStorage.removeItem(SK)}catch(e){}};
+ const sha=async s=>{try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('bfpond|'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const c of 'bfpond|'+s)h=((h<<5)+h+c.charCodeAt(0))|0;return 'f'+h}};
+ function style(){if(css)return;css=true;const s=document.createElement('style');
+  s.textContent='.ow-ov{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#000d;padding:14px;overflow:auto}.ow-bx{width:min(380px,100%);background:#10142a;color:#fff;border:1px solid #4a5390;border-radius:18px;padding:20px;font-family:system-ui,sans-serif;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px #000}.ow-bx h3{margin:0;font-size:1.2rem}.ow-bx p{margin:0;color:#aab3e6;font-size:.9rem;line-height:1.4}.ow-bx input,.ow-bx select{background:#070a1c;color:#fff;border:1px solid #4a5390;border-radius:10px;padding:10px;font:inherit;min-width:0}.ow-bx button{cursor:pointer;border-radius:10px;border:1px solid #4a5390;background:#1b2250;color:#fff;padding:9px 14px;font:inherit;font-weight:700}.ow-bx button.ow-go{background:linear-gradient(135deg,#8b5cf6,#6d28d9);border-color:#a78bfa}.ow-err{color:#fca5a5;min-height:1.2em;font-size:.85rem}.ow-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ow-row>input{flex:1}.ow-li{display:flex;gap:8px;align-items:center;background:#0b0f26;border-radius:8px;padding:5px 9px;font-size:.9rem;overflow-wrap:anywhere}.ow-li span{flex:1}.ow-li small{color:#8f9bd6}';
+  document.head.append(s)}
+ function modal(onOk){style();const has=!!gl(),ov=document.createElement('div');ov.className='ow-ov';
+  ov.innerHTML='<div class="ow-bx" role="dialog" aria-label="Owner login"><h3>🔒 '+(has?'Owner login':'Create owner password')+'</h3><p>'+(has?'Enter your owner password to edit this game.':'First time here: choose a password. It is stored only in this browser (hashed), so only you can use the owner tools on this device.')+'</p><input type="password" id="ow1" placeholder="Password" autocomplete="'+(has?'current-password':'new-password')+'">'+(has?'':'<input type="password" id="ow2" placeholder="Repeat password" autocomplete="new-password">')+'<div class="ow-err" id="owe"></div><button class="ow-go" id="owg">'+(has?'Log in':'Create password')+'</button><button id="owc">Cancel</button></div>';
+  document.body.append(ov);const q=i=>ov.querySelector('#'+i),close=()=>ov.remove();
+  const go=async()=>{const p=q('ow1').value;
+   if(!has){if(p.length<4){q('owe').textContent='Use at least 4 characters.';return}if(p!==q('ow2').value){q('owe').textContent='Passwords do not match.';return}await api.setup(p);close();onOk&&onOk();return}
+   if(await api.login(p)){close();onOk&&onOk()}else{await new Promise(r=>setTimeout(r,500));q('owe').textContent='Wrong password.'}};
+  q('owg').onclick=go;q('owc').onclick=close;ov.addEventListener('keydown',e=>{if(e.key==='Enter')go();if(e.key==='Escape')close()});q('ow1').focus()}
+ const api={unlocked:gs,has:()=>!!gl(),lock:()=>ss(false),modal,style,
+  async login(p){if(await sha(p)===gl()){ss(true);return true}return false},
+  async setup(p){sl(await sha(p));ss(true)},
+  async change(o,n){if(await sha(o)!==gl())return false;sl(await sha(n));return true},
+  need(onOk){if(gs())onOk();else modal(onOk)},
+  opened(id){try{if(sessionStorage.getItem('bfOwnerOpen')===id){sessionStorage.removeItem('bfOwnerOpen');return true}}catch(e){}return false}};
+ return api})();
+</script>
 <script>
 const $=id=>document.getElementById(id);
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||"null")||d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 const B=(c,l)=>l.split('|').map(w=>[c,w]);
 const BANK0=[...B('WWE Superstar','John Cena|Roman Reigns|Cody Rhodes|Seth Rollins|Rhea Ripley|Becky Lynch|Bianca Belair|Charlotte Flair|Randy Orton|Drew McIntyre|Gunther|Jey Uso|LA Knight|Liv Morgan|Bayley|Iyo Sky|Tiffany Stratton|Kevin Owens|Sami Zayn|Damian Priest|Finn Balor|Rey Mysterio|Bron Breakker|The Rock|Stone Cold|The Undertaker|Triple H|Hulk Hogan|Macho Man|Ric Flair|Bret Hart|Shawn Michaels|Edge|Batista|Kane|Mankind|Big Show|CM Punk|Jimmy Uso|Dominik Mysterio|Trish Stratus|Lita|Sasha Banks'),
 ...B('AEW Wrestler','Kenny Omega|MJF|Jon Moxley|Adam Cole|Chris Jericho|Bryan Danielson|Orange Cassidy|Hangman Page|Swerve Strickland|Will Ospreay|Toni Storm|Mercedes Mone|Britt Baker|Jamie Hayter|Darby Allin|Sting|Samoa Joe|Kris Statlander|Powerhouse Hobbs|Claudio Castagnoli|Tony Khan|Nick Jackson|Matt Jackson|Eddie Kingston|Ricky Starks|Rey Fenix|Penta|Wardlow|Kota Ibushi|Thunder Rosa'),
@@ -88,9 +112,10 @@ const BANK0=[...B('WWE Superstar','John Cena|Roman Reigns|Cody Rhodes|Seth Rolli
 ...B('NXT','NXT TakeOver|NXT Stand and Deliver|NXT Heatwave|NXT Deadline|NXT Halloween Havoc|NXT Vengeance Day|NXT Roadblock|NXT Level Up|NXT Championship|NXT North American Title|NXT Womens Title|Trick Williams|Ethan Page|Roxanne Perez|Oba Femi|Tony D’Angelo|Giulia|Stephanie Vaquer|Carmelo Hayes|Tyler Bate|Pete Dunne|Ilja Dragunov|Shayna Baszler|Candice LeRae|Johnny Gargano|Tommaso Ciampa|Performance Center|Black and Gold'),
 ...B('Commentator or Announcer','Michael Cole|Corey Graves|Pat McAfee|Wade Barrett|Jim Ross|Jerry Lawler|Tazz|Booker T|Byron Saxton|Jonathan Coachman|Joey Styles|Vic Joseph|Excalibur|Tony Schiavone|Taz|Nigel McGuinness|Ian Riccaboni|Don Callis|Mark Henry|Justin Roberts|Lilian Garcia|Howard Finkel|Samantha Irvin|Mike Rome|Jim Cornette|Bobby Heenan|Gorilla Monsoon|Mike Tenay')];
 const norm=s=>s.toLowerCase().replace(/[^a-z]/g,'');
-const BANK=BANK0.filter(([c,w],i)=>BANK0.findIndex(x=>norm(x[1])===norm(w))===i);
+let BANK=[],SECS=Math.max(3,Math.min(60,+ld('gwSecs',10)||10));
+function rebuildBank(){const off=new Set(ld('gwOff',[])),all=[...BANK0,...ld('gwCustom',[])];BANK=all.filter(([c,w],i)=>all.findIndex(x=>norm(x[1])===norm(w))===i&&!off.has(norm(w)));used=[]}
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-let cur=null,tick=null,nextT=0,used=[],wins={},ws,retry;
+let cur=null,tick=null,nextT=0,used=[],wins={},ws,retry;rebuildBank();
 function pick(){if(used.length>=BANK.length)used=[];let i;do{i=Math.random()*BANK.length|0}while(used.includes(i));used.push(i);return BANK[i]}
 function fit(){const box=$('word');if(!cur){box.style.setProperty('--ts','56px');return}
  const maxLen=Math.max(...cur.w.split(' ').map(x=>x.length),1),avail=Math.max(120,box.clientWidth),gap=.12;
@@ -104,13 +129,13 @@ function render(){const w=$('word');w.textContent='';
    else if(cur.rev.has(i)||cur.done){t.className+=' on'+(cur.done&&!cur.rev.has(i)?' late':'');t.textContent=ch.toUpperCase();if(i!==cur.last&&!cur.done)t.style.animation='none'}
    g.append(t)});w.append(g)});
  fit();if(!cur.done)$('info').textContent=(cur.order.length-cur.rev.size)+' letters remaining'}
-function setTimer(){if(!cur)return;$('tm').style.setProperty('--p',Math.max(0,cur.t*10));$('tn').textContent=Math.max(0,Math.ceil(cur.t))}
+function setTimer(){if(!cur)return;$('tm').style.setProperty('--p',Math.max(0,cur.t/SECS*100));$('tn').textContent=Math.max(0,Math.ceil(cur.t))}
 function startRound(){clearTimeout(nextT);const[c,w]=pick();
- cur={c,w,n:norm(w),rev:new Set(),last:-1,order:shuf([...w].map((ch,i)=>/[a-z]/i.test(ch)?i:-1).filter(i=>i>=0)),t:10,done:false};
+ cur={c,w,n:norm(w),rev:new Set(),last:-1,order:shuf([...w].map((ch,i)=>/[a-z]/i.test(ch)?i:-1).filter(i=>i>=0)),t:SECS,done:false};
  $('win').classList.remove('on');$('start').textContent='SKIP WORD';clearInterval(tick);tick=setInterval(step,100);render();setTimer()}
 function step(){if(!cur||cur.done)return;cur.t-=.1;setTimer();if(cur.t<=0)reveal()}
 function reveal(){if(!cur||cur.done)return;
- if(cur.rev.size<cur.order.length){cur.last=cur.order[cur.rev.size];cur.rev.add(cur.last);cur.t=10;render();setTimer()}
+ if(cur.rev.size<cur.order.length){cur.last=cur.order[cur.rev.size];cur.rev.add(cur.last);cur.t=SECS;render();setTimer()}
  else finish(null)}
 function finish(user){if(!cur||cur.done)return;cur.done=true;clearInterval(tick);render();$('start').textContent='NEXT WORD';
  if(user){wins[user]=(wins[user]||0)+1;$('wl').textContent='🏆 WE HAVE A WINNER! 🏆';$('ww').textContent=user;$('wa').textContent=cur.w.toUpperCase();confetti()}
@@ -134,4 +159,28 @@ function connect(){clearTimeout(retry);if(ws){ws.onclose=null;ws.close()}$('st')
  ws.onerror=()=>{$('st').textContent='🔴 Chat connection failed'};
  ws.onclose=()=>{$('st').textContent='🟠 Disconnected, retrying…';retry=setTimeout(connect,4000)}}
 $('cn').onclick=connect;board();
+$('secs').textContent=SECS;
+function ownLabel(){$('own').textContent=Owner.unlocked()?'🔓 Owner':'🔒 Owner'}
+$('own').onclick=()=>Owner.need(()=>{ownLabel();openOwner()});ownLabel();if(Owner.unlocked()&&Owner.opened('guess-the-wrestling-word'))openOwner();
+function openOwner(){Owner.style();const ov=document.createElement('div');ov.className='ow-ov';
+ ov.innerHTML='<div class="ow-bx" style="width:min(700px,100%);max-height:92vh;overflow:auto"><div class="ow-row" style="justify-content:space-between"><h3>🔓 Owner tools · Word list</h3><button id="owx">Close</button></div><p>Changes are saved in this browser only. Nobody else can edit your list.</p>'+
+ '<div class="ow-row"><label>Seconds between letters <input type="number" id="osec" min="3" max="60" value="'+SECS+'" style="width:80px;flex:none"></label><button id="osv">Save</button></div>'+
+ '<h3 style="font-size:1rem">Add a word</h3><div class="ow-row"><input id="ocat" list="ocats" placeholder="Category (e.g. WWE Superstar)"><datalist id="ocats"></datalist><input id="ow" placeholder="Word or name"><button class="ow-go" id="oadd">Add</button></div><div class="ow-err" id="oem"></div>'+
+ '<h3 style="font-size:1rem">All words · <span id="ocnt"></span> active</h3><input id="osr" placeholder="Search words…"><div id="olist" style="max-height:36vh;overflow:auto;display:flex;flex-direction:column;gap:4px"></div>'+
+ '<div class="ow-row"><button id="olo">Log out</button></div></div>';
+ document.body.append(ov);const q=i=>ov.querySelector('#'+i);
+ const list=()=>{const off=new Set(ld('gwOff',[])),cu=ld('gwCustom',[]),all=[...BANK0.map(x=>({x,c:false})),...cu.map(x=>({x,c:true}))],f=q('osr').value.trim().toLowerCase(),o=q('olist');o.textContent='';
+  q('ocats').textContent='';[...new Set(all.map(a=>a.x[0]))].forEach(c=>{const op=document.createElement('option');op.value=c;q('ocats').append(op)});
+  let n=0;all.forEach(a=>{if(!off.has(norm(a.x[1])))n++});q('ocnt').textContent=n;
+  all.filter(a=>!f||(a.x[1]+' '+a.x[0]).toLowerCase().includes(f)).slice(0,400).forEach(a=>{const li=document.createElement('label'),cb=document.createElement('input'),sp=document.createElement('span'),sm=document.createElement('small');li.className='ow-li';cb.type='checkbox';cb.checked=!off.has(norm(a.x[1]));
+   cb.onchange=()=>{const s=new Set(ld('gwOff',[]));cb.checked?s.delete(norm(a.x[1])):s.add(norm(a.x[1]));sv('gwOff',[...s]);rebuildBank();list()};
+   sp.textContent=a.x[1];sm.textContent=a.x[0];li.append(cb,sp,sm);
+   if(a.c){const d=document.createElement('button');d.textContent='✕';d.setAttribute('aria-label','Delete '+a.x[1]);d.onclick=e=>{e.preventDefault();sv('gwCustom',ld('gwCustom',[]).filter(y=>norm(y[1])!==norm(a.x[1])));rebuildBank();list()};li.append(d)}o.append(li)})};
+ q('osr').oninput=list;list();
+ q('oadd').onclick=()=>{const c=q('ocat').value.trim().slice(0,30)||'Custom',w=q('ow').value.trim().slice(0,40);if(norm(w).length<2){q('oem').textContent='Type a word with at least 2 letters.';return}
+  const cu=ld('gwCustom',[]);if([...BANK0,...cu].some(y=>norm(y[1])===norm(w))){q('oem').textContent='That word is already in the list.';return}
+  cu.push([c,w]);if(!sv('gwCustom',cu)){q('oem').textContent='Could not save (browser storage unavailable).';return}
+  const s=new Set(ld('gwOff',[]));s.delete(norm(w));sv('gwOff',[...s]);rebuildBank();q('oem').textContent='';q('ow').value='';list()};
+ q('osv').onclick=()=>{SECS=Math.max(3,Math.min(60,+q('osec').value||10));sv('gwSecs',SECS);$('secs').textContent=SECS;q('osv').textContent='Saved ✓'};
+ q('owx').onclick=()=>ov.remove();q('olo').onclick=()=>{Owner.lock();ownLabel();ov.remove()}}
 </script></body></html>

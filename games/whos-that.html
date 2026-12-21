@@ -33,11 +33,12 @@ ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px
 details summary{cursor:pointer;font-weight:800}.lib{max-height:170px;overflow:auto}.msg{color:#ffe08a;font-size:.85rem;min-height:1.1em}
 .cf{position:fixed;top:-20px;width:10px;height:14px;z-index:30;animation:fall linear forwards;pointer-events:none}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+[hidden]{display:none!important}
 </style></head><body>
 <div class="app">
- <div class="bar"><h1>WHO’S THAT?</h1><div class="row"><span class="pill" id="st">⚪ Not connected</span><button class="btn pur" id="cn">Connect to Bullfrog</button></div></div>
+ <div class="bar"><h1>WHO’S THAT?</h1><div class="row"><span class="pill" id="st">⚪ Not connected</span><button class="btn pur" id="cn">Connect to Bullfrog</button><button class="btn" id="own">🔒 Owner</button></div></div>
  <div class="grid">
-  <div class="col"><div class="card"><h3>Categories</h3><div class="msg" id="cm"></div><ul id="cats"></ul><div class="row"><input type="text" id="newcat" class="grow" placeholder="New category name" maxlength="28" aria-label="New category"><button class="btn go" id="addcat">Add</button></div><div class="row"><button class="btn grow" id="callon">All on</button><button class="btn grow" id="calloff">All off</button></div></div></div>
+  <div class="col"><div class="card"><h3>Categories</h3><div class="msg" id="cm"></div><ul id="cats"></ul><div class="row"><button class="btn grow" id="callon">All on</button><button class="btn grow" id="calloff">All off</button></div></div></div>
   <div class="stage"><div class="sign" id="cat">Get ready</div><div class="cvw" id="cvw"><canvas id="cv" aria-label="Mystery image"></canvas></div>
    <div class="res" id="res"><div class="t" id="rt"></div><div class="a" id="ra"></div><div class="w" id="rw"></div></div>
    <div class="info"><div class="ins">A new square is revealed every 10 seconds.</div><div class="ins">First viewer to type the answer in chat gets the point!</div><div class="sm" id="sm"></div><div class="meter"><i id="bar"></i></div></div></div>
@@ -47,10 +48,33 @@ details summary{cursor:pointer;font-weight:800}.lib{max-height:170px;overflow:au
     <label class="row"><input type="checkbox" id="auto" checked> Auto next round</label>
     <div class="row"><input type="text" id="test" class="grow" placeholder="Test a guess here" aria-label="Test a guess"><button class="btn" id="tg">Guess</button></div></div>
    <div class="card"><h3>🏆 Leaderboard</h3><ol id="lb"></ol><button class="btn" id="clr">Reset leaderboard</button></div>
-   <div class="card"><details><summary>🖼 Image library (<span id="lc">0</span>)</summary>
+   <div class="card" id="libcard" hidden><details id="libd"><summary>🖼 Image library (<span id="lc">0</span>)</summary>
     <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px"><input type="file" id="file" accept="image/*" aria-label="Image file"><input type="text" id="ans" placeholder="Correct answer (e.g. John Cena)"><input type="text" id="alt" placeholder="Other accepted answers, comma separated">
-    <select id="lcat" aria-label="Category for this image"></select><button class="btn go" id="add">Add image</button><div class="msg" id="lm"></div><ol class="lib" id="ll"></ol></div></details></div>
+    <select id="lcat" aria-label="Category for this image"></select><div class="row"><input type="text" id="newcat" class="grow" placeholder="Or create a new category" maxlength="28" aria-label="New category"><button class="btn" id="addcat">Add category</button></div><button class="btn go" id="add">Add image</button><div class="msg" id="lm"></div><ol class="lib" id="ll"></ol><button class="btn" id="olo">Log out of owner mode</button></div></details></div>
   </div></div></div>
+<script>const Owner=(()=>{
+ const K='bfOwnerH',SK='bfOwnerOK';let mem=null,memOK=false,css=false;
+ const gl=()=>{try{return localStorage.getItem(K)||mem}catch(e){return mem}},sl=v=>{mem=v;try{localStorage.setItem(K,v)}catch(e){}};
+ const gs=()=>{try{return sessionStorage.getItem(SK)==='1'}catch(e){return memOK}},ss=v=>{memOK=v;try{v?sessionStorage.setItem(SK,'1'):sessionStorage.removeItem(SK)}catch(e){}};
+ const sha=async s=>{try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('bfpond|'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const c of 'bfpond|'+s)h=((h<<5)+h+c.charCodeAt(0))|0;return 'f'+h}};
+ function style(){if(css)return;css=true;const s=document.createElement('style');
+  s.textContent='.ow-ov{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#000d;padding:14px;overflow:auto}.ow-bx{width:min(380px,100%);background:#10142a;color:#fff;border:1px solid #4a5390;border-radius:18px;padding:20px;font-family:system-ui,sans-serif;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px #000}.ow-bx h3{margin:0;font-size:1.2rem}.ow-bx p{margin:0;color:#aab3e6;font-size:.9rem;line-height:1.4}.ow-bx input,.ow-bx select{background:#070a1c;color:#fff;border:1px solid #4a5390;border-radius:10px;padding:10px;font:inherit;min-width:0}.ow-bx button{cursor:pointer;border-radius:10px;border:1px solid #4a5390;background:#1b2250;color:#fff;padding:9px 14px;font:inherit;font-weight:700}.ow-bx button.ow-go{background:linear-gradient(135deg,#8b5cf6,#6d28d9);border-color:#a78bfa}.ow-err{color:#fca5a5;min-height:1.2em;font-size:.85rem}.ow-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ow-row>input{flex:1}.ow-li{display:flex;gap:8px;align-items:center;background:#0b0f26;border-radius:8px;padding:5px 9px;font-size:.9rem;overflow-wrap:anywhere}.ow-li span{flex:1}.ow-li small{color:#8f9bd6}';
+  document.head.append(s)}
+ function modal(onOk){style();const has=!!gl(),ov=document.createElement('div');ov.className='ow-ov';
+  ov.innerHTML='<div class="ow-bx" role="dialog" aria-label="Owner login"><h3>🔒 '+(has?'Owner login':'Create owner password')+'</h3><p>'+(has?'Enter your owner password to edit this game.':'First time here: choose a password. It is stored only in this browser (hashed), so only you can use the owner tools on this device.')+'</p><input type="password" id="ow1" placeholder="Password" autocomplete="'+(has?'current-password':'new-password')+'">'+(has?'':'<input type="password" id="ow2" placeholder="Repeat password" autocomplete="new-password">')+'<div class="ow-err" id="owe"></div><button class="ow-go" id="owg">'+(has?'Log in':'Create password')+'</button><button id="owc">Cancel</button></div>';
+  document.body.append(ov);const q=i=>ov.querySelector('#'+i),close=()=>ov.remove();
+  const go=async()=>{const p=q('ow1').value;
+   if(!has){if(p.length<4){q('owe').textContent='Use at least 4 characters.';return}if(p!==q('ow2').value){q('owe').textContent='Passwords do not match.';return}await api.setup(p);close();onOk&&onOk();return}
+   if(await api.login(p)){close();onOk&&onOk()}else{await new Promise(r=>setTimeout(r,500));q('owe').textContent='Wrong password.'}};
+  q('owg').onclick=go;q('owc').onclick=close;ov.addEventListener('keydown',e=>{if(e.key==='Enter')go();if(e.key==='Escape')close()});q('ow1').focus()}
+ const api={unlocked:gs,has:()=>!!gl(),lock:()=>ss(false),modal,style,
+  async login(p){if(await sha(p)===gl()){ss(true);return true}return false},
+  async setup(p){sl(await sha(p));ss(true)},
+  async change(o,n){if(await sha(o)!==gl())return false;sl(await sha(n));return true},
+  need(onOk){if(gs())onOk();else modal(onOk)},
+  opened(id){try{if(sessionStorage.getItem('bfOwnerOpen')===id){sessionStorage.removeItem('bfOwnerOpen');return true}}catch(e){}return false}};
+ return api})();
+</script>
 <script>
 const $=id=>document.getElementById(id);
 const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -123,6 +147,9 @@ function connect(){clearTimeout(retry);if(ws){ws.onclose=null;ws.close()}$('st')
   const m=l.match(/:(\w+)!\S+ PRIVMSG #\w+ :(.*)/);if(!m)return;const dn=(l.match(/display-name=([^;]*)/)||[])[1];guess(dn||m[1],m[2])});
  ws.onerror=()=>{$('st').textContent='🔴 Chat connection failed'};ws.onclose=()=>{$('st').textContent='🟠 Disconnected, retrying…';retry=setTimeout(connect,4000)}}
 $('cn').onclick=connect;drawLib();drawBoard();
+function applyOwner(){const u=Owner.unlocked();$('libcard').hidden=!u;$('own').textContent=u?'🔓 Owner mode':'🔒 Owner'}
+$('own').onclick=()=>Owner.need(()=>{applyOwner();$('libd').open=true});$('olo').onclick=()=>{Owner.lock();applyOwner()};
+applyOwner();if(Owner.unlocked()&&Owner.opened('whos-that'))$('libd').open=true;
 const cvw=$('cvw');function fit(){if(innerWidth<=900){cv.style.width='';cv.style.height='';return}const r=cvw.getBoundingClientRect(),k=Math.min(r.width/640,r.height/480);if(k>0){cv.style.width=Math.floor(640*k)+'px';cv.style.height=Math.floor(480*k)+'px'}}
 addEventListener('resize',fit);try{new ResizeObserver(fit).observe(cvw)}catch(e){}fit();
 </script></body></html>

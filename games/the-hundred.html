@@ -43,6 +43,9 @@ input[type=text]{font:inherit;font-weight:700;width:100%;padding:11px 12px;borde
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .chip{background:var(--panel2);border-radius:10px;padding:6px 11px;font-weight:800;font-size:.85rem;border:2px solid transparent}
 .chip b{color:var(--gold);margin-left:4px}
+.catdd summary{cursor:pointer;list-style:none;display:flex;align-items:center;font-weight:800;font-size:1.05rem}.catdd summary::-webkit-details-marker{display:none}.catdd summary em{font-style:normal;opacity:.75;font-size:.85rem;margin-left:auto;margin-right:10px}.catdd summary:after{content:'▾';font-size:1.2rem}.catdd[open] summary:after{content:'▴'}
+.tbar{position:relative;height:36px;border-radius:99px;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.35);overflow:hidden;margin:12px 0}.tbar i{position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(90deg,#ef4444,#facc15,#22c55e);background-size:300% 100%;background-position:0 0;transition:width 1s linear,background-position 1s linear}.tbar b{position:relative;display:block;text-align:center;line-height:32px;font-size:1.25rem;text-shadow:0 2px 4px #000}.tbar.hot{animation:tbh .5s infinite alternate}@keyframes tbh{to{box-shadow:0 0 18px #ef4444;border-color:#ef4444}}
+.rtab{display:grid;gap:6px}.rtab .ra{text-align:center;font-weight:800;margin-bottom:4px;font-size:1.25rem}.rtab .rh,.rtab .rr{display:grid;grid-template-columns:minmax(0,1.7fr) .9fr 1fr .7fr .8fr;gap:6px;align-items:center;padding:8px 10px;border-radius:10px}.rtab .rh{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;opacity:.7}.rtab .rr{background:rgba(255,255,255,.09)}.rtab .rr.first{background:rgba(250,204,21,.2);box-shadow:inset 0 0 0 2px #facc15}.rtab .rn{overflow-wrap:anywhere}.rtab .rg{font-weight:900;font-size:1.3rem}.rtab .rd{font-weight:900}.rtab .rp{color:#facc15;font-weight:900}.rtab .rt{font-weight:800}
 .chip.cb{cursor:pointer;font:inherit;font-weight:800;font-size:.85rem;color:#fff}.chip.cb.off{opacity:.35;text-decoration:line-through}.chip.me{border-color:var(--gold);box-shadow:0 0 14px rgba(255,210,63,.6)}
 .board{text-align:center;padding:24px 16px}
 .cat{display:inline-block;background:var(--pink);font-weight:900;padding:6px 16px;border-radius:99px;margin-bottom:12px;box-shadow:0 0 16px var(--pink);text-transform:uppercase;letter-spacing:.08em}
@@ -257,7 +260,7 @@ const lights=()=>`<div class="lights">${Array.from({length:G.qs.length},(_,i)=>`
 function confetti(){for(let i=0;i<50;i++){const c=document.createElement('div');c.className='conf';c.style.cssText=`left:${Math.random()*100}vw;background:${COL[i%6]};animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()*.8}s`;document.body.appendChild(c);setTimeout(()=>c.remove(),5500)}}
 
 function home(){
-  Net.close();ON=null;
+  Net.close();ON=null;bmShow(false);
   app.innerHTML=`<div class="center" style="text-align:center"><span class="onair">● ON AIR</span></div>
   <div class="logo"><small>THE</small>HUNDRED</div>
   <p class="tag2">We asked 100 Aussies. Can you guess the percentage?</p>
@@ -275,7 +278,7 @@ function start(){
   G={players:Array.from({length:N},(_,i)=>({name:(names[i]||'').trim()||'Player '+(i+1),score:0})),qs:shuffle(pool()).slice(0,10),qi:0,turn:0,guesses:[]};
   intro();
 }
-function intro(){
+function intro(){bmShow(true);
   const q=G.qs[G.qi],p=G.players[G.turn],c=COL[G.turn];
   app.innerHTML=`${lights()}${chips(G.turn)}
   <div class="marq board"><div class="cat">${EMO[q[0]]} ${q[0]}</div>
@@ -306,17 +309,17 @@ function reveal(){
   <div class="ticks"><span>0</span><span>50</span><span>100</span></div>
   <div id="after" style="visibility:hidden">
   ${bull?'<div class="flash">🎯 BULLSEYE!</div>':''}
-  <div class="marq" style="margin-top:18px;padding:10px 16px">${list.map((x,i)=>`<div class="rrow${i===0?' first':''}" style="animation-delay:${i*.25}s"><span>${multi&&i<3?medal[i]:''} <b>${esc(x.name)}</b><em>guessed ${x.g}% · off by ${x.d}${x.d===0?' · exact!':''}</em></span><span class="pts">${x.pts?'+'+x.pts:'0'}</span></div>`).join('')}</div>
+  <div class="marq" style="margin-top:18px;padding:10px 16px">${ON?rtab(list,act):list.map((x,i)=>`<div class="rrow${i===0?' first':''}" style="animation-delay:${i*.25}s"><span>${multi&&i<3?medal[i]:''} <b>${esc(x.name)}</b><em>guessed ${x.g}% · off by ${x.d}${x.d===0?' · exact!':''}</em></span><span class="pts">${x.pts?'+'+x.pts:'0'}</span></div>`).join('')}</div>
   ${chips(-1)}<button class="btn" id="nx">${G.qi<G.qs.length-1?'NEXT QUESTION ▶':'FINAL RESULTS ▶'}</button></div>`;
   let t0=null;const dur=1800;
   const step=ts=>{if(!$('#cnt'))return;t0=t0||ts;const k=Math.min(1,(ts-t0)/dur),e=1-Math.pow(1-k,3),v=Math.round(act*e);
     if(v!==+$('#cnt').textContent){$('#cnt').textContent=v;if(v%2===0)tone(200+v*6,.03,'square',.03)}
     $('#fl').style.width=act*e+'%';
-    if(k<1)requestAnimationFrame(step);else{document.querySelectorAll('.pin').forEach(p=>p.classList.add('show'));$('#after').style.visibility='visible';bull?(fan(),confetti()):tone(988,.4,'triangle',.08)}};
+    if(k<1)requestAnimationFrame(step);else{document.querySelectorAll('.pin').forEach(p=>p.classList.add('show'));$('#after').style.visibility='visible';if(ON)olAfterReveal();bull?(fan(),confetti()):tone(988,.4,'triangle',.08)}};
   requestAnimationFrame(step);
   if(ON)olNextBtn();else $('#nx').onclick=()=>{G.qi++;G.turn=0;G.guesses=[];G.qi<G.qs.length?intro():final()};
 }
-function final(){
+function final(){bmShow(false);
   const s=G.players.map((p,i)=>({...p,i})).sort((a,b)=>b.score-a.score),top=s[0].score;
   const w=s.filter(p=>p.score===top).map(p=>esc(p.name)).join(' & ');
   fan();confetti();
@@ -325,7 +328,7 @@ function final(){
   <div class="win">${G.players.length>1?w:top+' points'}</div></div>
   <div class="marq" style="padding:10px 16px">${s.map((p,i)=>`<div class="rrow${i===0?' first':''}" style="animation-delay:${i*.2}s"><span>${['🥇','🥈','🥉'][i]||'🎤'} <b style="color:${COL[p.i]}">${esc(p.name)}</b></span><span class="pts">${p.score} pts</span></div>`).join('')}</div>
   <button class="btn" id="again">PLAY AGAIN</button><button class="btn alt" id="hm">CHANGE CONTESTANTS</button>`;
-  $('#again').onclick=ON?olBack:start;$('#hm').onclick=ON?olBack:home;if(ON){$('#again').textContent='BACK TO LOBBY';$('#hm').style.display='none'}
+  $('#again').onclick=ON?(ON.host?olAgain:null):start;$('#hm').onclick=ON?olBack:home;if(ON){const a=$('#again');if(ON.host)a.textContent='PLAY AGAIN';else{a.textContent='WAITING FOR HOST TO PLAY AGAIN…';a.disabled=true;a.style.opacity=.6}$('#hm').textContent='MAIN MENU'}
 }
 // ---------- ONLINE LOBBY (PeerJS, host-based) ----------
 let ON=null;
@@ -334,14 +337,17 @@ const saveOff=()=>{try{localStorage.setItem('hundredOff',JSON.stringify([...OFF]
 const CATS=()=>[...new Set(BANK.map(q=>q[0]))];
 const pool=()=>BANK.filter(q=>!OFF.has(q[0]));
 const poolIdx=()=>BANK.map((q,i)=>i).filter(i=>!OFF.has(BANK[i][0]));
-const catInfo=()=>{const e=$('#catn');if(!e)return;const n=pool().length;e.textContent=n?Math.min(10,n)+' questions per game, picked from '+n+' available':'Turn on at least one category!'};
-const catPanel=()=>`<div class="marq" style="margin-top:20px;padding:16px 12px"><div class="lab">Categories · tap to turn on/off</div>
- <div class="chips" id="cats" style="margin-top:10px">${CATS().map(c=>`<button class="chip cb${OFF.has(c)?' off':''}" data-c="${esc(c)}">${EMO[c]||'❓'} ${esc(c)}<b>${BANK.filter(q=>q[0]===c).length}</b></button>`).join('')}</div>
- <div class="chips" style="margin-top:10px"><button class="chip cb" id="call">All on</button><button class="chip cb" id="cnone">All off</button></div><div class="tag2" id="catn" style="margin:10px 0 0"></div></div>`;
+const catInfo=()=>{const n=pool().length,e=$('#catn'),s=$('#catsum');if(s)s.textContent=(CATS().length-OFF.size)+' of '+CATS().length+' on';if(e)e.textContent=n?Math.min(10,n)+' questions per game, picked from '+n+' available':'Turn on at least one category!'};
+const catPanel=()=>`<details class="marq catdd" style="margin-top:20px;padding:14px 16px"><summary><span>🏷 Categories</span><em id="catsum"></em></summary>
+ <div class="chips" id="cats" style="margin-top:12px">${CATS().map(c=>`<button class="chip cb${OFF.has(c)?' off':''}" data-c="${esc(c)}">${EMO[c]||'❓'} ${esc(c)}<b>${BANK.filter(q=>q[0]===c).length}</b></button>`).join('')}</div>
+ <div class="chips" style="margin-top:10px"><button class="chip cb" id="call">All on</button><button class="chip cb" id="cnone">All off</button></div><div class="tag2" id="catn" style="margin:10px 0 0"></div></details>`;
 function bindCats(){document.querySelectorAll('#cats .cb').forEach(b=>b.onclick=()=>{const c=b.dataset.c;OFF.has(c)?OFF.delete(c):OFF.add(c);saveOff();b.classList.toggle('off',OFF.has(c));catInfo();tone(500,.05)});
  const a=$('#call'),n=$('#cnone');if(a)a.onclick=()=>{OFF.clear();saveOff();document.querySelectorAll('#cats .cb').forEach(b=>b.classList.remove('off'));catInfo()};
  if(n)n.onclick=()=>{CATS().forEach(c=>OFF.add(c));saveOff();document.querySelectorAll('#cats .cb').forEach(b=>b.classList.add('off'));catInfo()};catInfo()}
-function olHome(msg){Net.close();clearInterval(ON&&ON.tk);clearTimeout(ON&&ON.ht);ON=null;
+const bm=document.createElement('button');bm.id='bm';bm.textContent='← MENU';bm.setAttribute('aria-label','Back to main menu');bm.style.cssText='position:fixed;top:10px;left:10px;z-index:60;display:none;padding:8px 14px;font-size:.8rem;font-weight:800;border-radius:99px;border:2px solid rgba(255,255,255,.5);background:rgba(0,0,0,.6);color:#fff;cursor:pointer';document.body.append(bm);
+let bmT=0;bm.onclick=()=>{if(bm.dataset.s==='1'){clearTimeout(bmT);bmShow(false);ON?olBack():home()}else{bm.dataset.s='1';bm.textContent='TAP AGAIN TO LEAVE';bmT=setTimeout(()=>{bm.dataset.s='';bm.textContent='← MENU'},3000)}};
+function bmShow(v){bm.style.display=v?'block':'none';bm.dataset.s='';bm.textContent='← MENU'}
+function olHome(msg){bmShow(false);Net.close();clearInterval(ON&&ON.tk);clearTimeout(ON&&ON.ht);ON=null;
  app.innerHTML=`<div class="logo" style="font-size:2.4rem"><small>ONLINE</small>LOBBY</div>
  <div class="marq"><div class="lab">Your name</div><input type="text" id="oname" maxlength="14" placeholder="Contestant" value="${esc(names[0]||'')}"></div>
  <button class="btn" id="oh">🎤 HOST A ROOM</button>
@@ -356,7 +362,7 @@ function olHome(msg){Net.close();clearInterval(ON&&ON.tk);clearTimeout(ON&&ON.ht
   say('Connecting…');ON={host:false,me:-1,players:[],started:false,code:c};Net.onData=olClientData;Net.join(c,()=>Net.send({t:'hello',name:n}),err=>olHome(olErr(err)))};
 }
 const olErr=e=>e==='Room not found'?'Room not found. Check the code.':e==='timeout'?'Could not connect to that room.':'Could not connect ('+e+'). Online play works on the GitHub site, not in the preview.';
-function olLobby(){if(!ON||ON.started)return;
+function olLobby(){if(!ON||ON.started)return;bmShow(false);
  app.innerHTML=`<div class="logo" style="font-size:2.4rem"><small>ONLINE</small>LOBBY</div>
  <div class="marq board"><div class="kick">Room code</div><div class="led" style="font-size:3.8rem;letter-spacing:.2em">${ON.code}</div><div class="tag2" style="margin:8px 0 0">Share this code with your friends</div></div>
  <div class="marq" style="padding:10px 16px">${ON.players.map((p,i)=>`<div class="rrow"><span><b style="color:${COL[i%6]}">${esc(p.name)}</b>${i===0?' 👑':''}${i===ON.me?' (you)':''}</span></div>`).join('')}</div>
@@ -380,12 +386,13 @@ function olClientData(d){if(!ON)return;
  else if(d.t==='rev'&&G&&d.qi===G.qi)olShowRev(d.g);
  else if(d.t==='next')olNext()}
 function olStartGame(){if(!ON||ON.started)return;const ix=poolIdx();if(!ix.length){catInfo();tone(200,.2);return}ON.started=true;const qs=shuffle(ix).slice(0,10),p=ON.players.map(x=>x.name);Net.send({t:'start',qs,p});olBegin(qs,p)}
-function olBegin(qs,p){fan();G={players:p.map(n=>({name:n,score:0})),qs:qs.map(i=>BANK[i]),qi:0,turn:0,guesses:[]};olAsk()}
-function olAsk(){if(ON.host){ON.ans=[];clearTimeout(ON.ht);ON.ht=setTimeout(olForce,33000)}
+function olBegin(qs,p){clearInterval(ON&&ON.nt);ON.revealed=-1;fan();G={players:p.map(n=>({name:n,score:0})),qs:qs.map(i=>BANK[i]),qi:0,turn:0,guesses:[]};olAsk()}
+function olAsk(){bmShow(true);if(ON.host){ON.ans=[];clearTimeout(ON.ht);ON.ht=setTimeout(olForce,33000)}
  ON.locked=false;const q=G.qs[G.qi],c=COL[ON.me%6];
  app.innerHTML=`${lights()}${chips(ON.me)}
  <div class="marq board"><div class="cat">${EMO[q[0]]} ${q[0]}</div><div class="kick">Question ${G.qi+1} · We asked 100 ${q[0]==='Wrestling'?'wrestling fans':'Aussies'}</div>
  <div class="qt">“${esc(q[1])}”</div><div class="kick pk">What percentage said yes?</div></div>
+ <div class="tbar" id="tbar"><i id="tbi"></i><b id="tbt">30s</b></div>
  <div class="podium" style="border-color:${c}"><div class="who" style="background:${c}">${esc(G.players[ON.me].name)} · ⏱ <span id="tm">30</span>s</div>
  <div class="led"><span id="v">50</span>%</div><input type="range" id="r" min="0" max="100" value="50">
  <button class="btn" id="lock">LOCK IT IN!</button><div class="tag2" id="wt" style="margin:10px 0 0"></div></div>`;
@@ -394,14 +401,21 @@ function olAsk(){if(ON.host){ON.ans=[];clearTimeout(ON.ht);ON.ht=setTimeout(olFo
  const lock=()=>{if(ON.locked)return;ON.locked=true;clearInterval(ON.tk);r.disabled=true;$('#lock').disabled=true;$('#lock').style.opacity=.5;$('#wt').textContent='Locked in at '+r.value+'%. Waiting for the others…';tone(880,.15,'triangle');
   if(ON.host){ON.ans[ON.me]=+r.value;olCheck()}else Net.send({t:'ans',qi:G.qi,v:+r.value})};
  $('#lock').onclick=lock;
- ON.tk=setInterval(()=>{left--;const e=$('#tm');if(e)e.textContent=Math.max(0,left);if(left<=5&&left>0)tone(660,.06,'square',.04);if(left<=0)lock()},1000)}
+ ON.tk=setInterval(()=>{left--;const e=$('#tm');if(e)e.textContent=Math.max(0,left);const bi=$('#tbi'),bt=$('#tbt');if(bi){bi.style.width=Math.max(0,left/30*100)+'%';bi.style.backgroundPosition=(100-left/30*100)+'% 0'}if(bt){bt.textContent=Math.max(0,left)+'s';bt.parentNode.classList.toggle('hot',left<=5)}if(left<=5&&left>0)tone(660,.06,'square',.04);if(left<=0)lock()},1000)}
 function olCheck(){if(ON&&ON.host&&ON.ans&&ON.players.every((p,i)=>ON.ans[i]!=null||p.left))olFinishQ()}
 const olForce=()=>{if(ON&&ON.host)olFinishQ()};
 function olFinishQ(){clearTimeout(ON.ht);if(ON.revealed===G.qi)return;ON.revealed=G.qi;const g=ON.players.map((p,i)=>ON.ans[i]!=null?ON.ans[i]:50);Net.send({t:'rev',qi:G.qi,g});olShowRev(g)}
 function olShowRev(g){clearInterval(ON.tk);G.guesses=g;reveal()}
 function olNextBtn(){const b=$('#nx');if(ON.host)b.onclick=()=>{Net.send({t:'next'});olNext()};else{b.disabled=true;b.style.opacity=.6;b.textContent='WAITING FOR HOST…'}}
-function olNext(){G.qi++;G.guesses=[];if(G.qi<G.qs.length)olAsk();else final()}
+function olNext(){clearInterval(ON.nt);G.qi++;G.guesses=[];if(G.qi<G.qs.length)olAsk();else final()}
 function olBack(){Net.close();if(ON){clearInterval(ON.tk);clearTimeout(ON.ht)}ON=null;home()}
+
+function rtab(list,act){const col=d=>d===0?'#22c55e':d<=10?'#a3e635':d<=25?'#facc15':'#f87171';
+ return `<div class="rtab"><div class="ra">Correct answer: <b>${act}%</b></div><div class="rh"><span>Player</span><span>Guess</span><span>Off by</span><span>Pts</span><span>Total</span></div>`+
+ list.map((x,i)=>`<div class="rr${i===0?' first':''}"><span class="rn"><b style="color:${COL[x.i%6]}">${esc(x.name)}</b>${i===0?' 🥇':''}</span><span class="rg">${x.g}%</span><span class="rd" style="color:${col(x.d)}">${x.d===0?'EXACT!':'±'+x.d}</span><span class="rp">${x.pts?'+'+x.pts:'0'}</span><span class="rt">${G.players[x.i].score}</span></div>`).join('')+'</div>'}
+function olAfterReveal(){clearInterval(ON.nt);let n=5;const last=G.qi>=G.qs.length-1,lab=()=>{const b=$('#nx');if(b)b.textContent=(last?'FINAL RESULTS':'NEXT QUESTION')+' IN '+n+'s'+(ON.host?' ▶':'')};lab();
+ ON.nt=setInterval(()=>{n--;if(n<=0){clearInterval(ON.nt);if(ON.host){Net.send({t:'next'});olNext()}}else lab()},1000)}
+function olAgain(){if(!ON||!ON.host)return;ON.started=false;olStartGame()}
 
 home();
 </script>
