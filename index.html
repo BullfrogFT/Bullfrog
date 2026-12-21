@@ -59,11 +59,18 @@ iframe.game{width:100%;height:78vh;min-height:480px;border:1px solid var(--ln);b
   <div class="live" id="live"><div class="ph"><button class="sm" id="wl">📺 Watch the stream here</button></div></div>
  </div>
  <div class="soc" id="soc"></div>
+ <div style="text-align:center"><a class="btn" href="#owner" style="font-size:.78rem;padding:6px 14px;opacity:.7">🔒 Owner</a></div>
 </section>
 <section id="v-games" class="view">
  <a class="btn" href="#">← Home</a>
  <h2>Games</h2><p class="mu">Pick a category or just dive in.</p>
  <div class="chips" id="chips"></div><div class="grid" id="grid"></div>
+</section>
+<section id="v-owner" class="view">
+ <a class="btn" href="#">← Home</a>
+ <h2>🔒 Owner area</h2>
+ <div id="ownbody" style="display:flex;flex-direction:column;gap:12px;max-width:560px"></div>
+ <p class="mu" style="max-width:560px;margin-top:22px;font-size:.88rem">Owner tools only work on the device where you set your password, and what you add is saved in that browser. Viewers who open the site can’t see or change it.</p>
 </section>
 <section id="v-play" class="view">
  <div class="bar"><a class="btn" href="#games">← All games</a><button id="fs">⛶ Full screen</button></div>
@@ -71,6 +78,29 @@ iframe.game{width:100%;height:78vh;min-height:480px;border:1px solid var(--ln);b
 </section>
 </main>
 
+<script>const Owner=(()=>{
+ const K='bfOwnerH',SK='bfOwnerOK';let mem=null,memOK=false,css=false;
+ const gl=()=>{try{return localStorage.getItem(K)||mem}catch(e){return mem}},sl=v=>{mem=v;try{localStorage.setItem(K,v)}catch(e){}};
+ const gs=()=>{try{return sessionStorage.getItem(SK)==='1'}catch(e){return memOK}},ss=v=>{memOK=v;try{v?sessionStorage.setItem(SK,'1'):sessionStorage.removeItem(SK)}catch(e){}};
+ const sha=async s=>{try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('bfpond|'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const c of 'bfpond|'+s)h=((h<<5)+h+c.charCodeAt(0))|0;return 'f'+h}};
+ function style(){if(css)return;css=true;const s=document.createElement('style');
+  s.textContent='.ow-ov{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#000d;padding:14px;overflow:auto}.ow-bx{width:min(380px,100%);background:#10142a;color:#fff;border:1px solid #4a5390;border-radius:18px;padding:20px;font-family:system-ui,sans-serif;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px #000}.ow-bx h3{margin:0;font-size:1.2rem}.ow-bx p{margin:0;color:#aab3e6;font-size:.9rem;line-height:1.4}.ow-bx input,.ow-bx select{background:#070a1c;color:#fff;border:1px solid #4a5390;border-radius:10px;padding:10px;font:inherit;min-width:0}.ow-bx button{cursor:pointer;border-radius:10px;border:1px solid #4a5390;background:#1b2250;color:#fff;padding:9px 14px;font:inherit;font-weight:700}.ow-bx button.ow-go{background:linear-gradient(135deg,#8b5cf6,#6d28d9);border-color:#a78bfa}.ow-err{color:#fca5a5;min-height:1.2em;font-size:.85rem}.ow-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ow-row>input{flex:1}.ow-li{display:flex;gap:8px;align-items:center;background:#0b0f26;border-radius:8px;padding:5px 9px;font-size:.9rem;overflow-wrap:anywhere}.ow-li span{flex:1}.ow-li small{color:#8f9bd6}';
+  document.head.append(s)}
+ function modal(onOk){style();const has=!!gl(),ov=document.createElement('div');ov.className='ow-ov';
+  ov.innerHTML='<div class="ow-bx" role="dialog" aria-label="Owner login"><h3>🔒 '+(has?'Owner login':'Create owner password')+'</h3><p>'+(has?'Enter your owner password to edit this game.':'First time here: choose a password. It is stored only in this browser (hashed), so only you can use the owner tools on this device.')+'</p><input type="password" id="ow1" placeholder="Password" autocomplete="'+(has?'current-password':'new-password')+'">'+(has?'':'<input type="password" id="ow2" placeholder="Repeat password" autocomplete="new-password">')+'<div class="ow-err" id="owe"></div><button class="ow-go" id="owg">'+(has?'Log in':'Create password')+'</button><button id="owc">Cancel</button></div>';
+  document.body.append(ov);const q=i=>ov.querySelector('#'+i),close=()=>ov.remove();
+  const go=async()=>{const p=q('ow1').value;
+   if(!has){if(p.length<4){q('owe').textContent='Use at least 4 characters.';return}if(p!==q('ow2').value){q('owe').textContent='Passwords do not match.';return}await api.setup(p);close();onOk&&onOk();return}
+   if(await api.login(p)){close();onOk&&onOk()}else{await new Promise(r=>setTimeout(r,500));q('owe').textContent='Wrong password.'}};
+  q('owg').onclick=go;q('owc').onclick=close;ov.addEventListener('keydown',e=>{if(e.key==='Enter')go();if(e.key==='Escape')close()});q('ow1').focus()}
+ const api={unlocked:gs,has:()=>!!gl(),lock:()=>ss(false),modal,style,
+  async login(p){if(await sha(p)===gl()){ss(true);return true}return false},
+  async setup(p){sl(await sha(p));ss(true)},
+  async change(o,n){if(await sha(o)!==gl())return false;sl(await sha(n));return true},
+  need(onOk){if(gs())onOk();else modal(onOk)},
+  opened(id){try{if(sessionStorage.getItem('bfOwnerOpen')===id){sessionStorage.removeItem('bfOwnerOpen');return true}}catch(e){}return false}};
+ return api})();
+</script>
 <script>
 const $=id=>document.getElementById(id);
 const games=[
@@ -105,17 +135,28 @@ function drawGames(){
  games.filter(g=>cat==='All'||g.c===cat).forEach(g=>{
   const cd=el('div','card');cd.append(el('div','em',g.e),el('h3','',g.t),el('span','tag'+(g.c==='Twitch Interactive'?' ti':''),g.c),el('p','',g.d));
   const a=el('a','btn','Play');a.href='#game-'+g.id;cd.append(a);gr.append(cd)})}
-function show(v){['home','games','play'].forEach(x=>$('v-'+x).classList.toggle('on',x===v));$('main').classList.toggle('wide',v==='play')}
+function show(v){['home','games','play','owner'].forEach(x=>$('v-'+x).classList.toggle('on',x===v));$('main').classList.toggle('wide',v==='play')}
 function setFull(on){const v=$('v-play');v.classList.toggle('full',on);$('fs').textContent=on?'✕ Exit full screen':'⛶ Full screen';
  if(on){const d=document.documentElement,p=d.requestFullscreen&&d.requestFullscreen();if(p&&p.then)p.then(()=>{native=true}).catch(()=>{})}
  else if(document.fullscreenElement){native=false;document.exitFullscreen().catch(()=>{})}}
 $('fs').onclick=()=>setFull(!$('v-play').classList.contains('full'));
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&native){native=false;setFull(false)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('v-play').classList.contains('full'))setFull(false)});
+function ownerView(){const b=$('ownbody');b.textContent='';
+ const mk=(x,c,f)=>{const e=document.createElement('button');e.className='btn '+(c||'');e.textContent=x;e.onclick=f;return e},
+  p=x=>{const e=document.createElement('p');e.className='mu';e.style.margin='0';e.textContent=x;return e},
+  inp=(ph)=>{const e=document.createElement('input');e.type='password';e.placeholder=ph;e.setAttribute('aria-label',ph);e.style.cssText='width:100%;background:#071f12;color:#ecfff3;border:1px solid #1f5c3a;border-radius:10px;padding:10px';return e};
+ if(!Owner.unlocked()){b.append(p(Owner.has()?'Log in to manage your games. Only you can edit them.':'First time here? Create an owner password to manage your games.'),mk(Owner.has()?'🔒 Owner login':'🔒 Create owner password','pri',()=>Owner.modal(ownerView)));return}
+ b.append(p('You are logged in. Pick what to edit:'));
+ [['🔤 Guess The Wrestling Word: add or remove words','guess-the-wrestling-word'],['❓ Who’s That?: add or remove images','whos-that'],['🎯 Wrestle Bingo: edit wrestlers, cards and pack art','wrestle-bingo']].forEach(([x,id])=>b.append(mk(x,'',()=>{try{sessionStorage.setItem('bfOwnerOpen',id)}catch(e){}location.hash='#game-'+id})));
+ const d=document.createElement('details');d.style.marginTop='8px';const s=document.createElement('summary');s.textContent='Change password';s.style.cursor='pointer';const o=inp('Current password'),n=inp('New password (4+ characters)'),m=p('');
+ const go=mk('Save new password','',async()=>{if(n.value.length<4){m.textContent='Use at least 4 characters.';return}m.textContent=(await Owner.change(o.value,n.value))?'Password changed.':'Current password is wrong.';o.value=n.value=''});
+ d.append(s,o,n,go,m);d.style.display='flex';d.style.flexDirection='column';d.style.gap='8px';b.append(d,mk('Log out','',()=>{Owner.lock();ownerView()}))}
 function clean(){if(stop){stop();stop=null}$('stage').textContent=''}
 function route(){
  setFull(false);clean();const h=location.hash.slice(1);
  if(h==='games'){drawGames();show('games')}
+ else if(h==='owner'){ownerView();show('owner')}
  else if(h.startsWith('game-')){const g=games.find(x=>'game-'+x.id===h);if(g){$('pt').textContent=g.t;show('play');play(g)}else show('home')}
  else show('home');
  window.scrollTo(0,0)}
