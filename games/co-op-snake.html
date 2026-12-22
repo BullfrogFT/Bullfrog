@@ -128,11 +128,17 @@ const W=32,H=22,C=24,M=48,TPS=8,MATCH=180,COLORS=['#22c55e','#f43f5e','#3b82f6',
 const rnd=n=>Math.random()*n|0;
 //SIM-START
 function newSim(solo){return{snakes:{},food:[],pu:[],zones:[],team:0,t:0,left:MATCH*TPS,over:false,solo,lives:3,ev:[],puT:TPS*6}}
-function addSnake(sim,id,n,c){sim.snakes[id]={id,n,c,b:[],d:[1,0],q:[1,0],e:0,a:false,r:1,g:0,taps:0,sp:null,fz:0,bs:0}}
+function addSnake(sim,id,n,c){sim.snakes[id]={id,n,c,b:[],d:[1,0],q:[1,0],e:0,a:false,r:1,g:0,taps:0,sp:null,fz:0,bs:0,keep:3}}
 const inZone=(sim,x,y)=>sim.zones.some(z=>x>=z.x&&x<z.x+z.w&&y>=z.y&&y<z.y+z.h);
 function free(sim,x,y){return x>=0&&y>=0&&x<W&&y<H&&!inZone(sim,x,y)&&!Object.values(sim.snakes).some(s=>s.b.some(p=>p[0]===x&&p[1]===y))&&!sim.food.some(f=>f.x===x&&f.y===y)&&!sim.pu.some(p=>p.x===x&&p.y===y)}
 function pickSpot(sim){let x,y,k=0;do{x=4+rnd(W-8);y=3+rnd(H-6);k++}while(k<80&&![0,1,2,3,4].every(i=>free(sim,x-i,y)));return[x,y]}
-function spawn(sim,s){let p=s.sp;if(!p||![0,1,2].every(i=>free(sim,p[0]-i,p[1])))p=pickSpot(sim);s.sp=null;s.b=[[p[0],p[1]],[p[0]-1,p[1]],[p[0]-2,p[1]]];s.d=[1,0];s.q=[1,0];s.a=true;s.g=0;s.fz=0;s.bs=0}
+function layout(sim,x,y,len){const cells=[[x,y]],has=(a,b)=>cells.some(c=>c[0]===a&&c[1]===b);let cx=x,cy=y,dx=-1,dy=1,g=0;
+ while(cells.length<len&&g++<400){const nx=cx+dx;
+  if(nx>=0&&nx<W&&free(sim,nx,cy)&&!has(nx,cy)){cx=nx;cells.push([cx,cy]);continue}
+  let ny=cy+dy;if(ny<0||ny>=H||!free(sim,cx,ny)||has(cx,ny)){dy=-dy;ny=cy+dy;if(ny<0||ny>=H||!free(sim,cx,ny)||has(cx,ny))break}
+  cy=ny;dx=-dx;cells.push([cx,cy])}
+ return cells.length>=3?cells:[[x,y],[x-1,y],[x-2,y]]}
+function spawn(sim,s){let p=s.sp;if(!p||![0,1,2].every(i=>free(sim,p[0]-i,p[1])))p=pickSpot(sim);s.sp=null;s.b=layout(sim,p[0],p[1],s.keep||3);s.keep=3;s.d=[1,0];s.q=[1,0];s.a=true;s.g=0;s.fz=0;s.bs=0}
 function placeFood(sim){const want=Math.max(3,Object.keys(sim.snakes).length*2+1);let k=0;while(sim.food.length<want&&k++<200){const x=rnd(W),y=rnd(H);if(free(sim,x,y))sim.food.push({x,y})}}
 const live=sim=>Object.values(sim.snakes).filter(o=>o.a&&o.b.length);
 function power(sim,s,k){let tg=null;const oth=live(sim).filter(o=>o!==s);
@@ -141,7 +147,7 @@ function power(sim,s,k){let tg=null;const oth=live(sim).filter(o=>o!==s);
  else if(k===2){s.bs=TPS*10}
  else{for(let t=0;t<60;t++){const x=rnd(W-3),y=rnd(H-3);if(!live(sim).some(o=>o.b[0][0]>=x-3&&o.b[0][0]<x+7&&o.b[0][1]>=y-3&&o.b[0][1]<y+7)){sim.zones.push({x,y,w:4,h:4,t:TPS*30});break}}}
  sim.ev.push(['pu',s.id,k,tg?tg.id:''])}
-function tap(sim,s){s.a=false;s.r=TPS*3;s.taps++;s.b=[];s.fz=0;s.bs=0;s.sp=pickSpot(sim);sim.ev.push(['tap',s.id]);if(sim.solo)sim.lives--}
+function tap(sim,s){s.keep=Math.max(3,Math.ceil(s.b.length/2));s.a=false;s.r=TPS*3;s.taps++;s.b=[];s.fz=0;s.bs=0;s.sp=pickSpot(sim);sim.ev.push(['tap',s.id]);if(sim.solo)sim.lives--}
 function move1(sim,s){
  if(s.q[0]!==-s.d[0]||s.q[1]!==-s.d[1])s.d=s.q;
  const hx=s.b[0][0]+s.d[0],hy=s.b[0][1]+s.d[1];
@@ -161,9 +167,9 @@ function step(sim){sim.t++;
  if(!sim.solo&&Object.keys(sim.snakes).length>=2&&--sim.puT<=0){sim.puT=TPS*(8+rnd(5));if(sim.pu.length<2){let k=0,x,y;do{x=rnd(W);y=rnd(H);k++}while(k<60&&!free(sim,x,y));sim.pu.push({x,y,k:rnd(4),t:TPS*20})}}
  if(sim.solo){if(sim.lives<=0&&Object.values(sim.snakes).every(s=>!s.a))sim.over=true}else{sim.left--;if(sim.left<=0)sim.over=true}}
 //SIM-END
-const enc=S=>({t:'s',s:Object.values(S.snakes).map(s=>[s.id,s.n,s.c,s.b.flat(),s.e,s.a?1:0,s.r,s.taps,s.sp,s.fz,s.bs]),f:S.food.map(f=>[f.x,f.y]),pu:S.pu.map(p=>[p.x,p.y,p.k]),z:S.zones.map(z=>[z.x,z.y,z.w,z.h,z.t]),tm:S.team,l:S.left,o:S.over?1:0,ev:S.ev});
+const enc=S=>({t:'s',s:Object.values(S.snakes).map(s=>[s.id,s.n,s.c,s.b.flat(),s.e,s.a?1:0,s.r,s.taps,s.sp,s.fz,s.bs,s.keep]),f:S.food.map(f=>[f.x,f.y]),pu:S.pu.map(p=>[p.x,p.y,p.k]),z:S.zones.map(z=>[z.x,z.y,z.w,z.h,z.t]),tm:S.team,l:S.left,o:S.over?1:0,ev:S.ev});
 const dec=d=>{const S={snakes:{},food:d.f.map(f=>({x:f[0],y:f[1]})),pu:(d.pu||[]).map(p=>({x:p[0],y:p[1],k:p[2]})),zones:(d.z||[]).map(z=>({x:z[0],y:z[1],w:z[2],h:z[3],t:z[4]})),team:d.tm,left:d.l,over:!!d.o,solo:false,ev:d.ev||[]};
- d.s.forEach(a=>{const b=[];for(let i=0;i<a[3].length;i+=2)b.push([a[3][i],a[3][i+1]]);S.snakes[a[0]]={id:a[0],n:a[1],c:a[2],b,e:a[4],a:!!a[5],r:a[6],taps:a[7],sp:a[8],fz:a[9]||0,bs:a[10]||0,d:[1,0]}});return S};
+ d.s.forEach(a=>{const b=[];for(let i=0;i<a[3].length;i+=2)b.push([a[3][i],a[3][i+1]]);S.snakes[a[0]]={id:a[0],n:a[1],c:a[2],b,e:a[4],a:!!a[5],r:a[6],taps:a[7],sp:a[8],fz:a[9]||0,bs:a[10]||0,keep:a[11]||3,d:[1,0]}});return S};
 // sound
 let ac=null;const tone=(f,d=.1,t='square',v=.05,s=0)=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),T=ac.currentTime+s;o.type=t;o.frequency.setValueAtTime(f,T);g.gain.setValueAtTime(v,T);g.gain.exponentialRampToValueAtTime(.0001,T+d);o.connect(g);g.connect(ac.destination);o.start(T);o.stop(T+d)}catch(e){}};
 const bell=()=>{tone(1200,.9,'sine',.12);tone(1800,.7,'sine',.06)};
@@ -265,12 +271,12 @@ function drawSpawn(){const on=Math.floor(Date.now()/150)%2===0;Object.values(S.s
  g.save();g.globalAlpha=mine?al:al*.6;for(let i=2;i>=0;i--){const x=M+(x0-i)*C,y=M+y0*C;g.fillStyle=s.c;rr(x+2,y+2,C-4,C-4,6);g.fill()}
  const hx=M+x0*C,hy=M+y0*C;g.strokeStyle='#fff';g.lineWidth=3;rr(hx-3,hy-3,C+6,C+6,9);g.stroke();
  const rp=((Date.now()/10)%26);g.globalAlpha*=1-rp/26;g.strokeStyle=s.c;g.lineWidth=3;g.beginPath();g.arc(hx+C/2,hy+C/2,C*.7+rp,0,7);g.stroke();g.restore();
- if(mine){g.save();g.globalAlpha=on?1:.35;g.font='900 15px system-ui,sans-serif';g.textAlign='center';g.textBaseline='alphabetic';g.lineWidth=4;g.strokeStyle='#000';const t='▶ YOU RESPAWN HERE · '+Math.ceil((s.r||0)/TPS)+'s';g.strokeText(t,hx+C/2,hy-10);g.fillStyle='#fff';g.fillText(t,hx+C/2,hy-10);g.restore()}})}
+ if(mine){g.save();g.globalAlpha=on?1:.35;g.font='900 15px system-ui,sans-serif';g.textAlign='center';g.textBaseline='alphabetic';g.lineWidth=4;g.strokeStyle='#000';const t='▶ YOU RESPAWN HERE · '+Math.ceil((s.r||0)/TPS)+'s · keep '+(s.keep||3);g.strokeText(t,hx+C/2,hy-10);g.fillStyle='#fff';g.fillText(t,hx+C/2,hy-10);g.restore()}})}
 function draw(){requestAnimationFrame(draw);if(!bg)mkbg();g.drawImage(bg,0,0);if(!S||!$('play').classList.contains('on'))return;
  drawZones();
  const pu=1+.06*Math.sin(Date.now()/200);S.food.forEach(f=>{const x=M+f.x*C+C/2,y=M+f.y*C+C/2,r=C*.36*pu;g.save();g.shadowColor='#ffffff';g.shadowBlur=16;const gr=g.createRadialGradient(x-r*.35,y-r*.35,1,x,y,r);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#dbe4f0');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.restore()});
  drawPU();drawSpawn();
  Object.values(S.snakes).forEach(s=>{if(s.a&&s.b.length)drawSnake(s)});
- const m=S.snakes[me];if(m&&!m.a&&!S.over){g.font='900 40px Impact,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=6;g.strokeStyle='#000';const t='TAPPED OUT! '+Math.ceil((m.r||0)/TPS);g.strokeText(t,cv.width/2,cv.height/2-40);g.fillStyle='#fca5a5';g.fillText(t,cv.width/2,cv.height/2-40)}}
+ const m=S.snakes[me];if(m&&!m.a&&!S.over){g.font='900 40px Impact,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=6;g.strokeStyle='#000';const t='TAPPED OUT! '+Math.ceil((m.r||0)/TPS);g.strokeText(t,cv.width/2,cv.height/2-40);g.fillStyle='#fca5a5';g.fillText(t,cv.width/2,cv.height/2-40);g.font='800 22px system-ui,sans-serif';g.lineWidth=5;const t2='💥 You lost half your body — respawning with '+(m.keep||3)+' segments';g.strokeText(t2,cv.width/2,cv.height/2+2);g.fillStyle='#fff';g.fillText(t2,cv.width/2,cv.height/2+2)}}
 requestAnimationFrame(draw);
 </script></body></html>

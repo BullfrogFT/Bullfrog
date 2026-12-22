@@ -52,12 +52,22 @@ body.nui #ann{left:50%}#ann.pop{animation:pop 2s forwards}
 #dbody{background:#0e0e18f2;backdrop-filter:blur(8px);border:1px solid var(--line);border-right:0;border-radius:0 0 0 14px;padding:12px;max-height:calc(100vh - 100px);overflow:auto;display:flex;flex-direction:column;gap:6px}
 #ann{-webkit-text-stroke:6px #000;paint-order:stroke fill}#hud{-webkit-text-stroke:3px #000;paint-order:stroke fill}.p b,h1{-webkit-text-stroke:2px #000;paint-order:stroke fill}
 .mdon{outline:2px solid #4ade80;background:#14532d!important}
+#kf{position:fixed;left:324px;bottom:16px;display:flex;flex-direction:column;gap:6px;z-index:6;pointer-events:none;max-width:520px}body.nui #kf{left:14px}
+.kfi{font:800 19px system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.66);border-left:6px solid #ff3355;padding:7px 16px;border-radius:8px;text-shadow:0 2px 3px #000;box-shadow:0 4px 14px rgba(0,0,0,.5);animation:kfin .25s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kfi b{color:#ffd54a}.kfi i{font-style:normal;color:#ff8a9b}@keyframes kfin{from{transform:translateX(-14px);opacity:0}}
+#rp{position:fixed;width:360px;height:203px;display:none;pointer-events:none;z-index:7;outline:3px solid #ffcf33;box-shadow:0 0 0 6px rgba(0,0,0,.55),0 10px 30px #000a}#rp.on{display:block}
+#rpBtn.rpsw{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid #3a4a8a;background:#12183a;color:#fff;cursor:pointer;text-align:left;transition:background .2s,border-color .2s}
+.rpsw .rpi{font-size:22px}.rpsw .rpl{flex:1;display:flex;flex-direction:column;gap:2px}.rpsw .rpl b{font-size:13px}.rpsw .rpl small{font-size:11px;opacity:.7}
+.rpsw .rpk{width:44px;height:24px;border-radius:99px;background:#444a66;position:relative;flex:none;transition:background .2s}.rpsw .rpk i{position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+#rpBtn.rpsw.on{border-color:#ffcf33;background:#2a2410}.rpsw.on .rpk{background:#ffcf33}.rpsw.on .rpk i{transform:translateX(20px)}
+#rp .rpt{position:absolute;left:0;top:0;background:#ffcf33;color:#1a1000;font:900 11px system-ui,sans-serif;letter-spacing:.12em;padding:3px 9px}
+#rp .rpn{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.8));color:#fff;font:800 12px system-ui,sans-serif;padding:14px 9px 5px;text-shadow:0 1px 3px #000}
 </style></head><body>
-<canvas id="c"></canvas><div id="ann"></div><div id="hud"></div><div id="end"></div><div id="drawer"><button id="dtog">👥 Players</button><div id="dbody"></div></div>
+<canvas id="c"></canvas><div id="ann"></div><div id="hud"></div><div id="kf"></div><div id="end"></div><div id="drawer"><button id="dtog">👥 Players</button><div id="dbody"></div></div>
 <div id="panel">
 <div class="brand"><img id="lg" alt=""><div><h1>Wrestle Royale</h1><small>Twitch chat battle arena</small></div></div>
 <div class="card"><div class="lbl">Twitch channel: Bullfrog</div><div class="row"><button class="pri" id="cn">Connect to Bullfrog</button></div><div class="pill" id="st">⚪ Not connected · viewers type <b>!join</b></div></div>
-<div class="card"><div class="lbl">Game mode</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button class="o mdon" id="mdR">⚔️ Wrestle Royale</button><button class="o" id="mdU">🎪 Royale Rumble</button></div><div class="pill" id="mdi" style="margin-top:8px;white-space:normal;line-height:1.35">Everyone starts in the ring. Last one standing wins.</div></div>
+<div class="card"><div class="lbl">Game mode</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button class="o mdon" id="mdR">⚔️ Wrestle Royale</button><button class="o" id="mdU">🎪 Royale Rumble</button></div><div class="pill" id="mdi" style="margin-top:8px;white-space:normal;line-height:1.35">Everyone starts in the ring. Last one standing wins.</div>
+<button id="rpBtn" class="rpsw on" role="switch" aria-checked="true" aria-label="Instant replay"><span class="rpi">🎞</span><span class="rpl"><b>Instant replay</b><small>Replay window on every elimination</small></span><span class="rpk"><i></i></span></button></div>
 <div class="card"><button class="g big" id="bs">▶ Start match</button><div class="grid3"><button class="o" id="bt">🧪 Test</button><button id="bb">＋ Bot</button><button class="r" id="br">↺ Reset</button></div></div>
 <div class="row"><button class="d" id="bh">🖥 Hide UI (H)</button><button class="d" id="bsnd">🔊 Sound ON</button></div>
 <h2>Players <span class="count" id="n">0</span></h2><div id="list"></div>
@@ -90,7 +100,7 @@ const avatar=n=>'https://unavatar.io/twitch/'+encodeURIComponent(n.toLowerCase()
 const cv=$('c'),ren=new THREE.WebGLRenderer({canvas:cv,antialias:true});ren.shadowMap.enabled=true;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x07070f);scene.fog=new THREE.Fog(0x07070f,55,140);
 const cam=new THREE.PerspectiveCamera(50,1,.1,200);
-function resize(){const w=cv.clientWidth,h=cv.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function resize(){const w=cv.clientWidth,h=cv.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();window.cvW=w;window.cvH=h;if(window.rpPlace)rpPlace()}
 addEventListener('resize',resize);
 scene.add(new THREE.AmbientLight(0xffffff,.55));
 const sun=new THREE.DirectionalLight(0xffffff,.9);sun.position.set(8,22,6);sun.castShadow=true;
@@ -145,7 +155,7 @@ function tronTick(dt){if(!tr.m)return;const g=sg,t=tr.t+=dt,p=tr.p,win=tr.m==='w
  let fs=110;g.font='900 '+fs+'px Impact,sans-serif';while(g.measureText(p.name).width>600&&fs>28){fs-=6;g.font='900 '+fs+'px Impact,sans-serif'}
  SF(g,p.name,690+off,205);g.font='bold 54px sans-serif';g.fillStyle=win?'#fff':'#ffd2ff';if(win){CHAMP(g,690+off,t)}else{SF(g,p.num?'ENTRANT #'+p.num:'ENTERS THE ARENA',690+off,290)}
  if(logoImg){g.shadowBlur=0;g.drawImage(logoImg,TW-100,8,90,90)}
- stex.needsUpdate=true;if(!win&&t>4)setScreen('WRESTLE ROYALE','Type !join in chat')}
+ stex.needsUpdate=true;if(!win&&t>4){if(tr.m==='enter'){if(tr.p&&tr.p.s==='enter')tr.le=null;else if(tr.le==null)tr.le=t}if(tr.m!=='enter'||(tr.le!=null&&t-tr.le>.8))setScreen(mode==='rumble'?'ROYALE RUMBLE':'WRESTLE ROYALE','Type !join in chat')}}
 const scr=new THREE.Mesh(new THREE.PlaneGeometry(20,7.8),new THREE.MeshBasicMaterial({map:stex}));scr.position.set(0,7.2,-40.3);ST.add(scr);
 const leds=[-12.5,12.5].map(x=>sb(3,9.6,.6,0x111111,x,7.2,-40.4,glow(0xff00aa)));
 sb(30,.5,.5,0x888899,0,13.8,-36,{metalness:.8});sb(30,.5,.5,0x888899,0,13.8,-39,{metalness:.8});
@@ -240,8 +250,8 @@ const P=new Map();let mode='royale',rumbleCd=10,waitQ=[],introQ=[],introCd=0,ent
 const BOTS=['JohnCena','RomanReigns','CodyRhodes','SethRollins','RheaRipley','BeckyLynch','BiancaBelair','CharlotteFlair','DrewMcIntyre','Gunther','JeyUso','LAKnight','LivMorgan','IyoSky','KevinOwens','SamiZayn','DamianPriest','FinnBalor','ReyMysterio','BronBreakker','AJStyles','CMPunk','Sheamus','RandyOrton','TheMiz','Lashley','AlexaBliss','Asuka','Bayley','TiffStratton','JadeCargill','DomMysterio'];
 function say(t){const a=$('ann');a.textContent=t;a.classList.remove('pop');void a.offsetWidth;a.classList.add('pop')}
 function tex(p){const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');
- const draw=img=>{g.fillStyle=p.color;g.fillRect(0,0,256,128);for(const cx of[64,192]){g.save();g.beginPath();g.arc(cx,64,38,0,7);g.clip();
-  if(img)g.drawImage(img,cx-38,26,76,76);else{g.fillStyle='#0006';g.fillRect(cx-38,26,76,76);g.fillStyle='#fff';g.font='bold 52px sans-serif';g.textAlign='center';g.fillText(p.name[0].toUpperCase(),cx,82)}g.restore()}};
+ const draw=img=>{g.fillStyle=p.color;g.fillRect(0,0,256,128);for(const cx of[64,192]){g.save();g.beginPath();g.arc(cx,64,52,0,7);g.clip();
+  if(img)g.drawImage(img,cx-52,12,104,104);else{g.fillStyle='#0006';g.fillRect(cx-52,12,104,104);g.fillStyle='#fff';g.font='bold 70px sans-serif';g.textAlign='center';g.fillText(p.name[0].toUpperCase(),cx,90)}g.restore()}};
  draw();const t=new THREE.CanvasTexture(c);
  if(!p.bot){const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{draw(im);t.needsUpdate=true;p.img=im};im.src=avatar(p.name)}return t}
 function addPlayer(name,bot){const k=name.toLowerCase();if(P.has(k)||(mode==='rumble'?((state==='fight'||state==='count')&&entClosed):(state==='fight'||state==='count')))return false;
@@ -270,7 +280,7 @@ function startRumble(a){const sh=a.slice().sort(()=>Math.random()-.5);
  aliveN=a.length;winner=null;state='rintro';introCd=.6;round++;fightT=0;elimCd=0;rumbleCd=10;entClosed=false;entQ.length=0;autoStart=false;dr.classList.add('open');hidePodium();
  setScreen('ROYALE RUMBLE','The first two competitors make their entrance');say('🎪 ROYALE RUMBLE!');list()}
 function rumbleEnter(p,tx,tz){Object.assign(p,{s:'enter',ph:0,et:0,num:++entN,x:(Math.random()-.5)*1.6,z:-36,y:.4+R,tx:tx===undefined?(Math.random()-.5)*8:tx,tz:tz===undefined?-5+(Math.random()-.5)*5:tz,dmg:0,vx:0,vz:0,lunge:1+Math.random()*2,lastBy:null});
- p.mesh.visible=p.spr.visible=true;p.mesh.rotation.set(0,0,0);tronStart('enter',p);snd('join');entPyro(p);shake=.3;hype=Math.min(1,hype+.4);say('🎤 ENTRANT #'+p.num+': '+p.name);list()}
+ p.mesh.visible=p.spr.visible=true;p.mesh.rotation.set(0,0,0);tronStart('enter',p);snd('join');entPyro(p);shake=.3;hype=Math.min(1,hype+.4);list()}
 function declareWinner(w){state='ending';slow=1.6;const rd=round;w.vx=w.vz=0;
  setTimeout(()=>{if(rd!==round||!w)return;state='over';winner=w;w.s='win';w.place=1;w.rec.wins++;save();say('👑 '+w.name+' WINS! 👑');tronStart('win',w);snd('fanfare');snd('cheer');winPyro();winPyro();pyro();confetti(w.x,2,w.z,400);hype=1;list();setTimeout(()=>{if(rd===round)showEnd()},3500)},1400)}
 function setMode(m){if(m===mode)return;if(state==='fight'||state==='count'||state==='rintro'||state==='ending'||podiumOn){say('Finish the match first');return}
@@ -284,7 +294,30 @@ function elim(p,ox,oz){const hx=Math.abs(p.x)>=Math.abs(p.z);p.ox=hx?Math.sign(p
  p.y=2.2;
   if(aliveN<=1&&(mode!=='rumble'||entClosed)){state='ending';const w=[...P.values()].find(q=>q.s==='alive');if(w){w.vx=w.vz=0;w.x=Math.max(-HALF+1,Math.min(HALF-1,w.x));w.z=Math.max(-HALF+1,Math.min(HALF-1,w.z))}}
  launch(p)}
-function launch(p){p.s='fly';p.vx=p.ox*8.5;p.vz=p.oz*8.5;p.vy=12;p.t=0;snd('launch');shake=1;hype=1;p.mesh.material.emissive.setRGB(0,0,0);emit(p.x,1.5,p.z,70,p.col,12);say(p.name+' ELIMINATED'+(p.by?' by '+p.by.name:'')+'!');setScreen(p.name,p.by?'ELIMINATED BY '+p.by.name.slice(0,14):'ELIMINATED');list();
+// ---------- KILL FEED ----------
+function feed(p){const f=$('kf'),d=document.createElement('div');d.className='kfi';
+ if(p.by){const a=document.createElement('b'),v=document.createElement('i');a.textContent=p.by.name;v.textContent=p.name;d.append('💥 ',a,' ➜ ',v)}
+ else{const v=document.createElement('i');v.textContent=p.name;d.append('💀 ',v,' out')}
+ f.append(d);while(f.children.length>6)f.firstChild.remove();setTimeout(()=>d.remove(),8000)}
+// ---------- INSTANT REPLAY (picture-in-picture, bottom right) ----------
+const RPW=360,RPH=203;let rpOn=true,rpBuf=[],rpAcc=0,rpJob=null,rpClip=null,rpPos=0;
+const rpCam=new THREE.PerspectiveCamera(48,RPW/RPH,.1,300),rpEl=document.createElement('div');
+rpEl.id='rp';rpEl.innerHTML='<div class="rpt">⏪ INSTANT REPLAY</div><div class="rpn"></div>';document.body.append(rpEl);
+function rpPlace(){const r=cv.getBoundingClientRect();rpEl.style.left=(r.right-RPW-16)+'px';rpEl.style.top=(r.bottom-RPH-16)+'px'}
+function rpSnap(){const a=[];P.forEach(p=>{const m=p.mesh,s=p.spr;a.push([p,m.position.x,m.position.y,m.position.z,m.rotation.x,m.rotation.y,m.rotation.z,m.scale.x,m.visible,s.position.x,s.position.y,s.position.z,s.visible])});return a}
+function rpApply(d){d.forEach(r=>{const p=r[0],m=p.mesh,s=p.spr;m.position.set(r[1],r[2],r[3]);m.rotation.set(r[4],r[5],r[6]);m.scale.setScalar(r[7]);m.visible=r[8];s.position.set(r[9],r[10],r[11]);s.visible=r[12]})}
+function rpRecord(dt){if(!rpOn)return;rpAcc+=dt;if(rpAcc<1/30)return;rpAcc=0;rpBuf.push({t:T,d:rpSnap()});while(rpBuf.length&&rpBuf[0].t<T-4)rpBuf.shift();
+ if(rpJob&&T>=rpJob.end){const fr=rpBuf.filter(f=>f.t>=rpJob.start&&f.t<=rpJob.end);if(fr.length>5){rpClip={frames:fr,p:rpJob.p,len:fr[fr.length-1].t-fr[0].t};rpPos=0;rpPlace();rpEl.querySelector('.rpn').textContent=rpJob.name+' ELIMINATED'+(rpJob.by?' by '+rpJob.by:'');rpEl.classList.add('on')}rpJob=null}}
+function replayTrigger(p){if(!rpOn||rpJob||rpClip)return;rpJob={p,start:T-1.6,end:T+.9,name:p.name,by:p.by?p.by.name:''}}
+function rpRender(dt){const W=window.cvW||cv.clientWidth,H=window.cvH||cv.clientHeight;ren.setScissorTest(false);ren.setViewport(0,0,W,H);ren.render(scene,cam);
+ if(!rpClip)return;rpPos+=dt*.8;const fr=rpClip.frames;
+ if(rpPos>rpClip.len){rpClip=null;rpEl.classList.remove('on');return}
+ const target=fr[0].t+rpPos;let i=fr.findIndex(f=>f.t>=target);if(i<0)i=fr.length-1;const f=fr[i],live=rpSnap();
+ rpApply(f.d);const vr=f.d.find(r=>r[0]===rpClip.p),vx=vr?vr[1]:0,vy=vr?vr[2]:1,vz=vr?vr[3]:0,ang=.9+rpPos*.45;
+ rpCam.position.set(vx+Math.cos(ang)*6.5,vy+3.6,vz+Math.sin(ang)*6.5);rpCam.lookAt(vx,vy+.4,vz);
+ const px=W-RPW-16,py=16;ren.setScissorTest(true);ren.setViewport(px,py,RPW,RPH);ren.setScissor(px,py,RPW,RPH);ren.clear();ren.render(scene,rpCam);ren.setScissorTest(false);ren.setViewport(0,0,W,H);
+ rpApply(live)}
+function launch(p){replayTrigger(p);p.s='fly';p.vx=p.ox*8.5;p.vz=p.oz*8.5;p.vy=12;p.t=0;snd('launch');shake=1;hype=1;p.mesh.material.emissive.setRGB(0,0,0);emit(p.x,1.5,p.z,70,p.col,12);feed(p);setScreen(p.name,p.by?'ELIMINATED BY '+p.by.name.slice(0,14):'ELIMINATED');list();
  if(state==='ending'){slow=1.6;const rd=round,w=[...P.values()].find(q=>q.s==='alive');
   setTimeout(()=>{if(rd!==round||!w)return;state='over';winner=w;w.s='win';w.place=1;w.rec.wins++;save();say('👑 '+w.name+' WINS! 👑');tronStart('win',w);snd('fanfare');snd('cheer');winPyro();winPyro();pyro();confetti(w.x,2,w.z,400);hype=1;list();
    setTimeout(()=>{if(rd===round)showEnd()},3500)},1400)}}
@@ -350,7 +383,7 @@ function update(dt){
    if(w){const d=Math.max(0,1.9-p.pt);crown.visible=true;crown.position.set(p.x,p.y+.64+d*d*6,p.z);crown.rotation.y+=dt*2;if(p.pt>=1.9&&!p.crowned){p.crowned=true;snd('ding');shake=.6;emit(p.x,p.y+1.5,p.z,140,new THREE.Color(1,.8,.2),15);confetti(p.x,p.y+3,p.z,200)}}}
   p.mesh.position.set(p.x,p.y,p.z);p.spr.position.set(p.x,p.y+1.4+(p.s==='win'||p.s==='podium'?.8:0),p.z)}}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-loop.l)/1000||0,.05);loop.l=now;let ts=1;if(slow>0){slow-=dt;ts=.25}
- T+=dt;update(dt*ts);updP(dt*ts);
+ T+=dt;update(dt*ts);updP(dt*ts);rpRecord(dt);
  crowdTick(dt);
  pl1.position.set(Math.cos(T)*14,8,Math.sin(T)*14);pl2.position.set(-Math.cos(T*.8)*14,8,-Math.sin(T*.8)*14);
  lifeUpdate(dt);tronTick(dt);beams.forEach((b,i)=>{b.rotation.z=Math.sin(T*.8+i)*.45;b.rotation.x=Math.cos(T*.6+i*2)*.45});leds.forEach(l=>l.material.emissive.setHSL((T*.1)%1,1,.5));
@@ -360,7 +393,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-loop.l)/10
  else if(en){a=Math.PI/2;r=19;h=8;tg.set(en.x*.5,1.5,Math.max(en.z,-14)*.6)}
  else if(win){tg.set(winner.x,1,winner.z);r=11;h=6}
  camP.lerp(new THREE.Vector3(Math.cos(a)*r,h,Math.sin(a)*r),.05);camT.lerp(tg,.08);
- shake*=.9;cam.position.set(camP.x+(Math.random()-.5)*shake,camP.y+(Math.random()-.5)*shake,camP.z);cam.lookAt(camT);ren.render(scene,cam)}
+ shake*=.9;cam.position.set(camP.x+(Math.random()-.5)*shake,camP.y+(Math.random()-.5)*shake,camP.z);cam.lookAt(camT);rpRender(dt)}
 
 /* ---------- Twitch chat (anonymous read-only) ---------- */
 let ws=null;
@@ -376,6 +409,8 @@ $('cn').onclick=connect;$('bs').onclick=start;$('br').onclick=reset;
 $('bb').onclick=()=>addPlayer(BOTS[Math.random()*BOTS.length|0]+(Math.random()*99|0),true);
 $('bt').onclick=()=>{reset();BOTS.slice(0,8).forEach(n=>addPlayer(n,true));autoStart=true};
 $('rs').onclick=()=>{if(HOST_PIN&&prompt('Host PIN')!==HOST_PIN)return;if(!confirm('Reset ALL win stats?'))return;stats={};save();P.forEach(p=>{p.rec=p.bot?{name:p.name,wins:0}:(stats[p.k]={name:p.name,wins:0})});list()};
+function setReplay(v){rpOn=v;const b=$('rpBtn');b.classList.toggle('on',v);b.setAttribute('aria-checked',v);try{localStorage.setItem('brReplay',v?'1':'0')}catch(e){}if(!v){rpJob=null;rpClip=null;rpBuf=[];rpEl.classList.remove('on')}}
+$('rpBtn').onclick=()=>setReplay(!rpOn);try{if(localStorage.getItem('brReplay')==='0')setReplay(false)}catch(e){}
 $('mdR').onclick=()=>setMode('royale');$('mdU').onclick=()=>setMode('rumble');
 try{const qm=new URLSearchParams(location.search).get('mode')||localStorage.getItem('brMode');if(qm==='rumble')setMode('rumble')}catch(e){}
 const tog=()=>{document.body.classList.toggle('nui');resize()};$('bh').onclick=tog;const sb2=$('bsnd'),updSnd=()=>sb2.textContent=soundOn?'🔊 Sound ON':'🔇 Sound OFF',dr=$('drawer'),toggleDrawer=()=>dr.classList.toggle('open');
